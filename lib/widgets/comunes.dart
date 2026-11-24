@@ -674,3 +674,19 @@ Future<void> verImagenes(BuildContext context, List<String> urls, int inicio) {
     ),
   );
 }
+
+/// Texto para buscar: en minúsculas y sin acentos («Atlético» -> «atletico»).
+String paraBuscar(String s) {
+  const de = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+  const a = 'aaaaaeeeeiiiiooooouuuunc';
+  final b = StringBuffer();
+  for (final ch in s.toLowerCase().split('')) {
+    final i = de.indexOf(ch);
+    b.write(i >= 0 ? a[i] : ch);
+  }
+  return b.toString();
+}
+
+/// ¿Aparece lo buscado en el texto? Sin fijarse en mayúsculas ni acentos.
+bool coincide(String texto, String buscado) => paraBuscar(texto).contains(paraBuscar(buscado.trim()));
+

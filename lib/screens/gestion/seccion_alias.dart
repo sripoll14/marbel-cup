@@ -114,7 +114,7 @@ class _SeccionAliasState extends State<SeccionAlias> {
     final lista = (_alias ?? const <Map<String, dynamic>>[])
         .where((a) =>
             q.isEmpty ||
-            '${a['alias']} ${a['nombre']} ${a['apellidos']} ${a['email']}'.toLowerCase().contains(q))
+            coincide('${a['alias']} ${a['nombre']} ${a['apellidos']} ${a['email']}', q))
         .toList();
     return [
       const Text(

@@ -358,7 +358,7 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
               _Ver.sinInscribir => !inscritos.contains(e.id),
               _Ver.todos => true,
             })
-        .where((e) => _buscar.isEmpty || e.nombre.toLowerCase().contains(_buscar) || (e.localidad ?? '').toLowerCase().contains(_buscar))
+        .where((e) => _buscar.isEmpty || coincide('${e.nombre} ${e.localidad ?? ''}', _buscar))
         .toList();
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

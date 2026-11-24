@@ -104,7 +104,7 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
       else ...() {
         final lista = todos.where((p) {
           if (_buscar.isNotEmpty) {
-            return '${p.nombre} ${p.apellidos} ${p.email ?? ''}'.toLowerCase().contains(_buscar);
+            return coincide('${p.nombre} ${p.apellidos} ${p.email ?? ''}', _buscar);
           }
           return !_soloPersonal || p.esPersonal;
         }).toList();
