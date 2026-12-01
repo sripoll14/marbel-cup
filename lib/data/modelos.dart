@@ -146,7 +146,7 @@ class Equipo {
   /// Nombre del club, sin letra: «Granja de Rocamora CF».
   final String nombreBase;
 
-  /// B, C... si el club tiene más de un equipo.
+  /// Lo que distingue a un equipo del club: «B», «Azul», «Alevín 2»...
   final String? letra;
 
   /// Si es otro equipo de un club (B, C...), el club al que pertenece.
@@ -165,7 +165,11 @@ class Equipo {
         .toList();
     if (p.isEmpty) return nombre.substring(0, 1);
     final ini = p.take(2).map((w) => w[0].toUpperCase()).join();
-    return letra == null ? ini : '$ini $letra';
+    final l = letra;
+    if (l == null) return ini;
+    // Corto para los sitios pequeños: «B» se queda; «Alevín 2» -> «A2»
+    final corta = l.length <= 2 ? l : l.split(' ').where((w) => w.isNotEmpty).map((w) => w[0].toUpperCase()).join();
+    return '$ini $corta';
   }
 }
 

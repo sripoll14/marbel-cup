@@ -72,7 +72,7 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
     return 'Z';
   }
 
-  /// Pide una letra (B, C...). Vacía = sin letra. null = cancelado.
+  /// Pide lo que distingue al equipo (B, Azul, Alevín 2...). Vacío = sin nada. null = cancelado.
   Future<String?> _pedirLetra(String titulo, String explicacion, String inicial, {bool permiteVacia = true}) async {
     final c = TextEditingController(text: inicial);
     final ok = await showDialog<bool>(
@@ -88,9 +88,12 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
             TextField(
               controller: c,
               autofocus: true,
-              maxLength: 2,
-              textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(labelText: permiteVacia ? 'Letra (vacía = sin letra)' : 'Letra'),
+              maxLength: 20,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: permiteVacia ? 'Letra o nombre (vacío = sin nada)' : 'Letra o nombre',
+                hintText: 'B, Azul, Alevín 2...',
+              ),
             ),
           ]),
         ),
@@ -101,11 +104,8 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
       ),
     );
     if (ok != true) return null;
-    final l = c.text.trim().toUpperCase();
-    if (l.isNotEmpty && !RegExp(r'^[A-Z]{1,2}$').hasMatch(l)) {
-      if (mounted) avisar(context, 'La letra tiene que ser una o dos letras, sin números ni espacios (ej.: B).', error: true);
-      return null;
-    }
+    // Tal cual se escribe, sin espacios de sobra
+    final l = c.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (l.isEmpty && !permiteVacia) return null;
     return l;
   }
@@ -114,14 +114,15 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
   Future<void> _otroEquipo(Equipo club) async {
     final l = await _pedirLetra(
       'Otro equipo de ${club.nombreBase}',
-      'Saldrá como «${club.nombreBase} B», «… C»... con el mismo escudo y localidad. '
+      'Escribe lo que lo distingue: una letra (B, C...) o lo que quieras (Azul, Alevín 2...). '
+          'Saldrá como «${club.nombreBase} B» o «${club.nombreBase} Azul», con el mismo escudo y localidad. '
           'Luego se inscribe en su liga como cualquier equipo.',
       _letraLibre(club),
       permiteVacia: false,
     );
     if (l == null || !mounted) return;
-    if (_equiposDe(club).any((x) => x.letra == l)) {
-      avisar(context, '${club.nombreBase} ya tiene un equipo $l.', error: true);
+    if (_equiposDe(club).any((x) => (x.letra ?? '').toLowerCase() == l.toLowerCase())) {
+      avisar(context, '${club.nombreBase} ya tiene un equipo «$l».', error: true);
       return;
     }
     String? nuevo;
@@ -144,23 +145,23 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
   Future<void> _cambiarLetra(Equipo e) async {
     final club = e.esClub ? e : datos.equipo(e.clubId!) ?? e;
     final l = await _pedirLetra(
-      'Letra de ${e.nombre}',
+      'Letra o nombre de ${e.nombre}',
       e.esClub
-          ? 'Si el club tiene varios equipos, ponle la suya (ej.: B). Sin letra sale solo «${e.nombreBase}».'
-          : 'La letra de este equipo de ${club.nombreBase}.',
+          ? 'Si el club tiene varios equipos, ponle lo que lo distingue (B, Azul, Alevín 2...). Vacío: sale solo «${e.nombreBase}».'
+          : 'Lo que distingue a este equipo de ${club.nombreBase} (B, Azul, Alevín 2...).',
       e.letra ?? '',
       permiteVacia: e.esClub,
     );
     if (l == null || !mounted) return;
-    if (_equiposDe(club).any((x) => x.id != e.id && (x.letra ?? '') == l)) {
-      avisar(context, l.isEmpty ? '${club.nombreBase} ya tiene un equipo sin letra.' : '${club.nombreBase} ya tiene un equipo $l.',
+    if (_equiposDe(club).any((x) => x.id != e.id && (x.letra ?? '').toLowerCase() == l.toLowerCase())) {
+      avisar(context, l.isEmpty ? '${club.nombreBase} ya tiene un equipo sin nada detrás.' : '${club.nombreBase} ya tiene un equipo «$l».',
           error: true);
       return;
     }
     await ejecutar(context, () async {
       await db.from('equipos').update({'letra': l.isEmpty ? null : l}).eq('id', e.id);
       await datos.recargar();
-    }, ok: 'Letra guardada');
+    }, ok: 'Guardado');
   }
 
   /// Apunta un club al torneo elegido, aunque todavía no se sepa su liga.
@@ -368,7 +369,7 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
         'Para apuntar a uno que ya existe (por ejemplo, de otro torneo), búscalo en «Sin inscribir». '
         'Si aún no sabes su liga, apúntalo al torneo y ya le pondrás la liga. '
         'Un mismo club puede jugar en varias categorías: inscríbelo en cada liga. '
-        'Si un club tiene dos equipos en la misma categoría, en su menú ⋮ usa «Añadir otro equipo del club (B, C…)».',
+        'Si un club tiene dos equipos en la misma categoría, en su menú ⋮ usa «Añadir otro equipo del club (B, Azul…)».',
         style: const TextStyle(color: MarbelColors.apagado),
       ),
       const SizedBox(height: 12),
@@ -421,7 +422,7 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
                     Text('Otro equipo de ${e.nombreBase} (mismo escudo y localidad)',
                         style: const TextStyle(color: MarbelColors.cian, fontSize: 12)),
                   if (e.esClub && _equiposDe(e).length > 1)
-                    Text('El club tiene ${_equiposDe(e).length} equipos: ${_equiposDe(e).map((x) => x.letra ?? 'sin letra').join(', ')}',
+                    Text('El club tiene ${_equiposDe(e).length} equipos: ${_equiposDe(e).map((x) => x.letra ?? 'sin nada detrás').join(', ')}',
                         style: const TextStyle(color: MarbelColors.cian, fontSize: 12)),
                   if (e.localidad != null) Text(e.localidad!, style: const TextStyle(color: MarbelColors.apagado)),
                   if (_otrosTorneos(e.id).isNotEmpty)
@@ -471,8 +472,8 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 'editar', child: Text(e.esClub ? 'Editar nombre y localidad' : 'Editar nombre y localidad (del club)')),
                   if (e.esClub) const PopupMenuItem(value: 'escudo', child: Text('Subir escudo')),
-                  if (e.esClub) const PopupMenuItem(value: 'otro', child: Text('Añadir otro equipo del club (B, C…)')),
-                  PopupMenuItem(value: 'letra', child: Text(e.letra == null ? 'Ponerle letra (B, C…)' : 'Cambiar la letra')),
+                  if (e.esClub) const PopupMenuItem(value: 'otro', child: Text('Añadir otro equipo del club (B, Azul…)')),
+                  PopupMenuItem(value: 'letra', child: Text(e.letra == null ? 'Ponerle letra o nombre (B, Azul…)' : 'Cambiar la letra o el nombre')),
                   if (inscritos.contains(e.id))
                     const PopupMenuItem(value: 'quitar', child: Text('Quitar de este torneo')),
                   const PopupMenuItem(value: 'borrar', child: Text('Borrar equipo (de todos los torneos)')),
