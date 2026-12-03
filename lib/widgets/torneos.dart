@@ -268,6 +268,83 @@ class _ContadorTorneoState extends State<ContadorTorneo> {
   }
 }
 
+/// Cuenta atrás en una línea, para la cabecera de la página del torneo:
+/// «EMPIEZA EN 2 DÍAS · 10:23:05», «● SE ESTÁ JUGANDO AHORA»… Nada si ya ha acabado.
+class ContadorLinea extends StatefulWidget {
+  const ContadorLinea(this.t, {super.key});
+  final Torneo t;
+
+  @override
+  State<ContadorLinea> createState() => _ContadorLineaState();
+}
+
+class _ContadorLineaState extends State<ContadorLinea> {
+  Timer? _reloj;
+
+  @override
+  void initState() {
+    super.initState();
+    _reloj = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _reloj?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.t.anterior) return const SizedBox.shrink();
+    final f = faseDe(widget.t);
+    if (f.fase == FaseTorneo.finalizado) return const SizedBox.shrink();
+
+    final Widget contenido;
+    if (f.fase == FaseTorneo.jugando) {
+      contenido = Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 9, height: 9, decoration: const BoxDecoration(color: MarbelColors.enJuego, shape: BoxShape.circle)),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(f.total > 1 ? 'SE ESTÁ JUGANDO · JORNADA ${f.jornada + 1} DE ${f.total}' : 'SE ESTÁ JUGANDO AHORA',
+              style: MarbelText.etiqueta(size: 12)),
+        ),
+      ]);
+    } else {
+      var resta = f.objetivo.difference(DateTime.now());
+      if (resta.isNegative) resta = Duration.zero;
+      final d = resta.inDays, h = resta.inHours % 24, m = resta.inMinutes % 60, sg = resta.inSeconds % 60;
+      String dos(int x) => x.toString().padLeft(2, '0');
+      final dias = d == 0 ? '' : '$d ${d == 1 ? 'DÍA' : 'DÍAS'} · ';
+      contenido = Semantics(
+        label: '${f.fase == FaseTorneo.antes ? 'Empieza en' : 'Próxima jornada en'} '
+            '${d > 0 ? '$d días, ' : ''}$h horas y $m minutos',
+        excludeSemantics: true,
+        child: Text.rich(TextSpan(children: [
+          TextSpan(
+              text: f.fase == FaseTorneo.antes ? 'EMPIEZA EN  ' : 'PRÓXIMA JORNADA EN  ',
+              style: MarbelText.etiqueta(color: MarbelColors.texto2, size: 11)),
+          TextSpan(
+              text: '$dias${dos(h)}:${dos(m)}:${dos(sg)}',
+              style: MarbelText.titular(17, color: MarbelColors.cian)
+                  .copyWith(fontStyle: FontStyle.normal, fontFeatures: const [FontFeature.tabularFigures()])),
+        ])),
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: MarbelColors.fondo.withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: MarbelColors.borde),
+      ),
+      child: contenido,
+    );
+  }
+}
+
 /// Aviso cuando no hay ningún torneo en marcha.
 class SinTorneos extends StatelessWidget {
   const SinTorneos({super.key, this.enlaceAnteriores = true});

@@ -47,20 +47,48 @@
       ],
       [
         "Categorías",
-        "Benjamín 1º año (mañana) y 2º año (tarde)"
+        "Benjamín 1º (mañana) y 2º año (tarde)"
       ],
       [
-        "Partidos",
-        "25 min a tiempo corrido · mínimo 4"
-      ],
-      [
-        "Inscripción",
-        "Cerrada"
+        "En juego",
+        "16 equipos · 32 partidos"
       ]
     ],
     "inscripcion": "Inscripción cerrada · equipos confirmados"
   },
   "inicio_bloques": [
+    {
+      "tipo": "equipos_destacados",
+      "etiqueta": "Benjamín 1º año · por la mañana",
+      "titulo": "Equipos de la mañana",
+      "subtitulo": "Arriba el grupo A y abajo el grupo B.",
+      "equipos": [
+        "E.F. Santa Ana - Cartagena",
+        "Real Murcia C.F. B",
+        "Deportiva Minera",
+        "Selección Murciana Blanca",
+        "Lorca C.F.B.",
+        "Dream Soccer Academy",
+        "Real Murcia C.F. A",
+        "Selección Murciana Roja"
+      ]
+    },
+    {
+      "tipo": "equipos_destacados",
+      "etiqueta": "Benjamín 2º año · por la tarde",
+      "titulo": "Equipos de la tarde",
+      "subtitulo": "Arriba el grupo A y abajo el grupo B.",
+      "equipos": [
+        "Selección Murciana Azul",
+        "Catral Castrum C.F.",
+        "E.F. Santa Ana - Cartagena",
+        "Ranero Club de Fútbol",
+        "Academia Afán",
+        "Kelme C.F.",
+        "Real Murcia C.F. A",
+        "Dream Soccer Academy"
+      ]
+    },
     {
       "tipo": "sedes",
       "titulo": "Dónde se juega"
@@ -72,6 +100,76 @@
       "etiqueta": "Grupos, semis y finales",
       "titulo": "Cómo se juega",
       "url": "assets/images/torneos/cartagena-como-se-juega.png"
+    },
+    {
+      "tipo": "equipos_destacados",
+      "etiqueta": "Benjamín 1º año · por la mañana",
+      "titulo": "Equipos de la mañana",
+      "subtitulo": "Arriba el grupo A y abajo el grupo B.",
+      "equipos": [
+        "E.F. Santa Ana - Cartagena",
+        "Real Murcia C.F. B",
+        "Deportiva Minera",
+        "Selección Murciana Blanca",
+        "Lorca C.F.B.",
+        "Dream Soccer Academy",
+        "Real Murcia C.F. A",
+        "Selección Murciana Roja"
+      ]
+    },
+    {
+      "tipo": "equipos_destacados",
+      "etiqueta": "Benjamín 2º año · por la tarde",
+      "titulo": "Equipos de la tarde",
+      "subtitulo": "Arriba el grupo A y abajo el grupo B.",
+      "equipos": [
+        "Selección Murciana Azul",
+        "Catral Castrum C.F.",
+        "E.F. Santa Ana - Cartagena",
+        "Ranero Club de Fútbol",
+        "Academia Afán",
+        "Kelme C.F.",
+        "Real Murcia C.F. A",
+        "Dream Soccer Academy"
+      ]
+    },
+    {
+      "tipo": "lista_iconos",
+      "etiqueta": "Antes de venir",
+      "titulo": "Lo que tienes que saber",
+      "items": [
+        [
+          "reloj",
+          "En el campo 15 minutos antes de cada partido"
+        ],
+        [
+          "pulsera",
+          "Registro de entrada por equipo, con DNI o ficha de cada jugador"
+        ],
+        [
+          "balon",
+          "Se juega con balón talla 4: trae los tuyos para calentar"
+        ],
+        [
+          "silbato",
+          "Partidos de 25 minutos a tiempo corrido, cambios ilimitados"
+        ],
+        [
+          "grupo",
+          "Máximo 3 personas del cuerpo técnico en el banquillo"
+        ],
+        [
+          "camara",
+          "Habrá fotos y vídeos del torneo en redes"
+        ]
+      ],
+      "destacados": [
+        {
+          "icono": "trofeo",
+          "texto": "Entrega de trofeos para todos los equipos: 14:00 (1º año) y 20:45 (2º año). Hay que quedarse para recibirlos.",
+          "estilo": "relleno"
+        }
+      ]
     },
     {
       "tipo": "horario",
@@ -149,6 +247,11 @@
           "Benjamín 1º año a las 14:00 y Benjamín 2º año a las 20:45. Todos los equipos tienen que quedarse para recibir trofeos y obsequios."
         ]
       ]
+    },
+    {
+      "tipo": "imagen",
+      "titulo": "Cartel oficial",
+      "url": "assets/images/torneos/cartagena-cartel.jpg"
     },
     {
       "tipo": "imagen",

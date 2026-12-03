@@ -320,7 +320,8 @@ class _EquiposDestacados extends StatelessWidget {
     return _conTitulo(
       b,
       LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth >= 900 ? 3 : 2;
+        // De 4 en 4 cuando cuadra (p. ej. 8 equipos = grupo A arriba y grupo B abajo)
+        final cols = c.maxWidth >= 900 ? (nombres.length % 4 == 0 ? 4 : 3) : 2;
         final w = (c.maxWidth - 12 * (cols - 1)) / cols;
         return Wrap(spacing: 12, runSpacing: 12, children: [
           for (final nombre in nombres)

@@ -144,6 +144,7 @@ class _CabeceraTorneo extends StatelessWidget {
               maxLines: 1, overflow: TextOverflow.ellipsis, style: MarbelText.titular(ancho ? 30 : 22)),
           Text([t.fechasTexto, if (t.lugar != null) t.lugar!].join(' · '),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: MarbelColors.apagado, fontSize: 13)),
+          ContadorLinea(t),
         ]),
       ),
       if (ancho && admiteInscripciones(t)) ...[
