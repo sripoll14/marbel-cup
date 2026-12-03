@@ -30,6 +30,7 @@ flutter:
     - assets/images/sedes/
     - assets/images/escudos/
     - assets/images/galeria/
+    - assets/images/torneos/
 
   fonts:
     - family: MarcasMarbel

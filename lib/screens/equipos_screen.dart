@@ -87,7 +87,7 @@ class _EquiposScreenState extends State<EquiposScreen> {
   Widget _web(BuildContext context) {
     final lista = _filtrados();
     final t = datos.torneo;
-    final abierta = t?.inscripcionHasta == null || DateTime.now().isBefore(t!.inscripcionHasta!.add(const Duration(days: 1)));
+    final abierta = t?.inscripcionAbierta ?? true;
     return PaginaPublica(children: [
       const SizedBox(height: 48),
       AnchoMax(
@@ -123,11 +123,13 @@ class _EquiposScreenState extends State<EquiposScreen> {
                               ? 'Inscripción hasta el ${t!.inscripcionHasta!.day} ${mesCorto(t.inscripcionHasta!)} · plazas limitadas'
                               : 'Plazas limitadas',
                       style: const TextStyle(color: MarbelColors.texto2, fontSize: 14)),
-                  const SizedBox(height: 6),
-                  InkWell(
-                    onTap: () => abrir(Contenido.whatsappUrl1),
-                    child: const Text('Apunta a tu equipo →', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
+                  if (abierta) ...[
+                    const SizedBox(height: 6),
+                    InkWell(
+                      onTap: () => abrir(Contenido.whatsappUrl1),
+                      child: const Text('Apunta a tu equipo →', style: TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ],
                 ]),
               ),
             ]),

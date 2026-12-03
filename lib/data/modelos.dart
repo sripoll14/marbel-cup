@@ -69,6 +69,10 @@ class Torneo {
 
   /// Se ve en «Torneos anteriores»: ya no está en curso, pero sigue publicado.
   bool get anterior => !activo && publicado;
+
+  /// La inscripción sigue abierta: sin fecha límite, o hasta el final de ese día.
+  bool get inscripcionAbierta =>
+      inscripcionHasta == null || DateTime.now().isBefore(inscripcionHasta!.add(const Duration(days: 1)));
   final String fechasTexto;
   final DateTime inicio;
   final DateTime? inscripcionHasta;

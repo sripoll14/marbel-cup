@@ -84,7 +84,7 @@ class TorneoScreen extends StatelessWidget {
           }),
         const SizedBox(height: 16),
         Wrap(spacing: 10, runSpacing: 10, children: [
-          if (t != null && faseDe(t).fase != FaseTorneo.finalizado)
+          if (t != null && admiteInscripciones(t))
             BotonCian('Inscribe tu equipo', icono: Marca.whatsapp, onTap: () => abrir(enlaceInscripcion(t))),
           BotonContorno('Calendario y clasificación', onTap: () => context.go(rutaTorneo('calendario'))),
           BotonContorno('Juega a La Porra', onTap: () => context.go(rutaTorneo('porra'))),

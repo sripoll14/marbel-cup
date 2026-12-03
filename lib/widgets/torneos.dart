@@ -42,6 +42,9 @@ String rutaTorneo([String apartado = '', String? id]) {
 }
 
 /// Enlace para inscribirse en un torneo (el de su proyecto o el WhatsApp de Marbel).
+/// Se enseña «Inscribe tu equipo»: inscripción abierta y torneo sin terminar.
+bool admiteInscripciones(Torneo t) => t.inscripcionAbierta && faseDe(t).fase != FaseTorneo.finalizado;
+
 String enlaceInscripcion(Torneo t) => t.proyecto?.inscripcionUrl ?? Contenido.whatsappUrl1;
 
 // ---------------------------------------------------------------------------

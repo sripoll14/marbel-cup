@@ -182,6 +182,7 @@ Iconos: `calendario`, `silbato`, `balon`, `agua`, `musica`, `camara`, `micro`, `
 {"tipo": "opinion", "titulo": "Déjanos tu opinión"}
 ```
 `imagen`: la dirección de una imagen de internet (por ejemplo, una foto subida a la galería o a un aviso).
+También puede ser una imagen de la propia app: se guarda en `assets/images/torneos/` (por ejemplo `cartagena-mapa-recinto.jpg`) y en el proyecto se pone `"url": "assets/images/torneos/cartagena-mapa-recinto.jpg"`. Igual con la foto de una sede, en `assets/images/sedes/`. Estas imágenes se publican con la app (hay que subirlas a GitHub).
 `opinion`: el formulario «Déjanos tu opinión» (solo lo lee administración).
 
 ---

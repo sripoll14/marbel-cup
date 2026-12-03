@@ -1,0 +1,168 @@
+{
+  "formato": "marbel-cup-torneo",
+  "version": 1,
+  "nombre": "Marbel Football Cup Cartagena 2026",
+  "fechas": "Domingo 6 dic",
+  "inicio": "2026-12-06T09:00:00+01:00",
+  "inscripcion_hasta": "2026-12-01",
+  "jornadas": [
+    "2026-12-06"
+  ],
+  "horas": {
+    "desde": "09:00",
+    "hasta": "21:00"
+  },
+  "sedes": [
+    {
+      "nombre": "Cartagena",
+      "nombre_oficial": "Campo Municipal Santa Ana",
+      "maps_url": "https://maps.app.goo.gl/vvjAAnJdW3gYyCfU7",
+      "servicios": [
+        "Dos campos (A y B)",
+        "Cantina",
+        "Gradas",
+        "4 vestuarios",
+        "Aseo público",
+        "Zonas de calentamiento"
+      ],
+      "foto_url": "assets/images/sedes/santa-ana.jpg"
+    }
+  ],
+  "portada": {
+    "etiqueta": "Fútbol base · Benjamín 1º y 2º año",
+    "lema": "Un domingo entero de fútbol en Santa Ana: Benjamín 1º año por la mañana y 2º año por la tarde, 16 equipos y dos campos a la vez.",
+    "donde": "Campo Municipal Santa Ana · Cartagena",
+    "titulo_info": [
+      "Marbel Football Cup",
+      "Cartagena"
+    ],
+    "datos": [
+      [
+        "Fecha",
+        "Domingo 6 de diciembre"
+      ],
+      [
+        "Sede",
+        "Campo Municipal Santa Ana"
+      ],
+      [
+        "Categorías",
+        "Benjamín 1º año (mañana) y 2º año (tarde)"
+      ],
+      [
+        "Partidos",
+        "25 min a tiempo corrido · mínimo 4"
+      ],
+      [
+        "Inscripción",
+        "Cerrada"
+      ]
+    ],
+    "inscripcion": "Inscripción cerrada · equipos confirmados"
+  },
+  "inicio_bloques": [
+    {
+      "tipo": "sedes",
+      "titulo": "Dónde se juega"
+    }
+  ],
+  "info_bloques": [
+    {
+      "tipo": "imagen",
+      "etiqueta": "Grupos, semis y finales",
+      "titulo": "Cómo se juega",
+      "url": "assets/images/torneos/cartagena-como-se-juega.png"
+    },
+    {
+      "tipo": "horario",
+      "titulo": "Qué se juega y cuándo",
+      "dias": [
+        {
+          "dia": "2026-12-06",
+          "sedes": [
+            [
+              {
+                "categoria": "Benjamín 1º año",
+                "franja": "manana",
+                "niveles": [
+                  "medio"
+                ]
+              },
+              {
+                "categoria": "Benjamín 2º año",
+                "franja": "tarde",
+                "niveles": [
+                  "medio"
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tipo": "sedes",
+      "titulo": "La sede"
+    },
+    {
+      "tipo": "imagen",
+      "etiqueta": "Campo Municipal Santa Ana",
+      "titulo": "Mapa del recinto",
+      "url": "assets/images/torneos/cartagena-mapa-recinto.jpg",
+      "pie": "Punto rojo: zona de organización · Punto amarillo: registro de entrada"
+    },
+    {
+      "tipo": "texto",
+      "titulo": "Normativa",
+      "texto": "Registro de entrada: se hace por equipo. Cada jugador se identifica con DNI, libro de familia, ficha federativa u otro documento oficial con foto, nombre y fecha de nacimiento. Quien no pase por el registro no puede jugar. La organización puede pedir la identificación en cualquier momento, así que hay que llevarla al campo.\n\nPuntualidad: los equipos tienen que estar en el campo 15 minutos antes de cada partido. No hay minutos de cortesía. Si un equipo no se presenta, pierde 3-0.\n\nPartidos: una sola parte de 25 minutos a tiempo corrido, con cambios ilimitados avisando al árbitro.\n\nBanquillo: como máximo 3 personas del cuerpo técnico con el equipo.\n\nEquipación: cada club trae al menos una. Si los colores se parecen demasiado, el equipo visitante se pone peto. Los jugadores con dorsal repetido o sin dorsal no cuentan para los premios individuales.\n\nBalones: se juega con talla 4. La organización solo pone los balones de los partidos; para calentar, cada equipo trae los suyos.\n\nCategorías: se pueden llevar 2 jugadores de año superior dentro de la misma categoría (en Benjamín no pueden jugar alevines). Los jugadores de años inferiores pueden jugar sin problema.\n\nPuntos en la fase de grupos: victoria 3, empate 1, derrota 0.\n\nEmpate a puntos entre dos equipos: 1) enfrentamiento directo, 2) más goles a favor, 3) menos goles en contra, 4) tanda de 3 penaltis.\nEmpate entre tres equipos: 1) más goles a favor, 2) enfrentamiento directo, 3) menos goles en contra, 4) sorteo.\n\nPenaltis: tanda de 3 por equipo y, si sigue el empate, muerte súbita. Puede tirar cualquier jugador, haya acabado el partido en el campo o no, y nadie repite hasta que hayan tirado todos. El portero de la tanda se elige libremente y es el mismo hasta el final.\n\nSanciones: doble amarilla, se pierde ese partido. Roja directa, se pierde ese partido y el siguiente.\n\nEntrega de trofeos: todos los equipos pasan por ella. Quien no se quede no recibe trofeo, medallas ni obsequios.\n\nMenores: cada equipo tiene que venir acompañado por un adulto responsable durante todo el torneo.\n\nLa organización puede cambiar horarios o campos el mismo día si lo ve necesario, y se lo comunicará al responsable de cada equipo. Lo que no recoja el reglamento lo decide el comité de competición de Marbel Football Cup."
+    },
+    {
+      "tipo": "preguntas",
+      "titulo": "Preguntas frecuentes",
+      "items": [
+        [
+          "¿Qué documentación hay que llevar?",
+          "DNI, libro de familia, ficha federativa u otro documento oficial con foto de cada jugador. El registro se hace por equipo, en la entrada, junto al vestuario 3."
+        ],
+        [
+          "¿Cuánto dura cada partido?",
+          "Una sola parte de 25 minutos a tiempo corrido, con cambios ilimitados."
+        ],
+        [
+          "¿Cuántos partidos juega cada equipo?",
+          "Mínimo 4: tres de grupo y uno de semifinal o consolación. Después, final o partido por el 3º y 4º puesto según el resultado."
+        ],
+        [
+          "¿Hay balones para calentar?",
+          "No. La organización pone los balones de los partidos (talla 4); cada equipo trae los suyos para calentar."
+        ],
+        [
+          "¿Pueden jugar niños de otro año?",
+          "Se pueden llevar hasta 2 jugadores de año superior de la misma categoría. Los de años inferiores pueden jugar sin problema."
+        ],
+        [
+          "¿Y si los colores de las equipaciones se parecen?",
+          "El equipo visitante se pone peto."
+        ],
+        [
+          "¿Cuándo es la entrega de trofeos?",
+          "Benjamín 1º año a las 14:00 y Benjamín 2º año a las 20:45. Todos los equipos tienen que quedarse para recibir trofeos y obsequios."
+        ]
+      ]
+    },
+    {
+      "tipo": "imagen",
+      "titulo": "Colaboran",
+      "url": "assets/images/torneos/cartagena-colaboradores.png"
+    },
+    {
+      "tipo": "contacto",
+      "titulo": "¿Dudas?"
+    },
+    {
+      "tipo": "opinion",
+      "etiqueta": "Cuéntanos qué te ha parecido",
+      "titulo": "Déjanos tu opinión"
+    }
+  ]
+}

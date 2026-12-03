@@ -146,7 +146,7 @@ class _CabeceraTorneo extends StatelessWidget {
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: MarbelColors.apagado, fontSize: 13)),
         ]),
       ),
-      if (ancho) ...[
+      if (ancho && admiteInscripciones(t)) ...[
         const SizedBox(width: 12),
         FilledButton(onPressed: () => abrir(enlaceInscripcion(t)), child: const Text('INSCRIBE TU EQUIPO')),
       ],

@@ -255,7 +255,7 @@ class _Hero extends StatelessWidget {
           children: [
             BotonCian('Entrar al torneo', icono: Icons.arrow_forward_rounded, onTap: () => context.go(rutaTorneo('', t.id))),
             BotonContorno('Calendario', onTap: () => context.go(rutaTorneo('calendario', t.id))),
-            if (faseDe(t).fase != FaseTorneo.finalizado)
+            if (admiteInscripciones(t))
               BotonContorno('Inscribe tu equipo', onTap: () => abrir(enlaceInscripcion(t))),
           ],
         ),
