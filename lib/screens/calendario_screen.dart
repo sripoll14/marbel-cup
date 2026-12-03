@@ -117,14 +117,18 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
             etiqueta: datos.torneo?.nombre ?? 'Torneo',
             titulo: 'Calendario',
             tamano: 80,
-            subtitulo: conHorario ? 'Fechas, categorías y niveles por sede. Toca un nivel para ver solo sus categorías.' : null,
+            subtitulo: !conHorario
+                ? null
+                : datos.sinNiveles
+                    ? 'Qué categoría se juega en cada sede y a qué hora.'
+                    : 'Fechas, categorías y niveles por sede. Toca un nivel para ver solo sus categorías.',
           ),
         ),
         const SizedBox(height: 24),
         AnchoMax(child: _chipsDias()),
         if (conHorario) ...[
           const SizedBox(height: 14),
-          AnchoMax(
+          if (!datos.sinNiveles) AnchoMax(
             child: Row(children: [
               Text('NIVEL:', style: MarbelText.etiqueta(color: MarbelColors.apagado)),
               const SizedBox(width: 10),
@@ -136,7 +140,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
             AnchoMax(child: RejillaDia(dia: d, nivel: _nivel)),
             const SizedBox(height: 18),
           ],
-          const AnchoMax(
+          if (!datos.sinNiveles) const AnchoMax(
             child: Text('Todo el día = la categoría juega en dos sedes a la vez.',
                 style: TextStyle(color: MarbelColors.apagado)),
           ),
@@ -201,6 +205,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
               ChipFiltro(
                   texto: '★ Mis favoritos', elegido: _soloFavoritos, colorElegido: MarbelColors.medio,
                   onTap: () => setState(() => _soloFavoritos = !_soloFavoritos)),
+              if (!datos.sinNiveles)
               for (final n in Nivel.todos)
                 ChipFiltro(
                     texto: n.nombre, punto: n.color, elegido: _nivel == n.id, colorElegido: MarbelColors.blanco,
@@ -215,8 +220,9 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
               if (_dia >= 0 && _dia < _dias.length && soloDia(d.dia) == _dias[_dia]) ...[
                 RejillaDia(dia: d, nivel: _nivel),
                 const SizedBox(height: 6),
-                const Text('Todo el día = la categoría juega en dos sedes a la vez.',
-                    style: TextStyle(color: MarbelColors.apagado, fontSize: 12)),
+                if (!datos.sinNiveles)
+                  const Text('Todo el día = la categoría juega en dos sedes a la vez.',
+                      style: TextStyle(color: MarbelColors.apagado, fontSize: 12)),
                 const SizedBox(height: 18),
                 Text('PARTIDOS', style: MarbelText.etiqueta(color: MarbelColors.apagado)),
                 const SizedBox(height: 8),
@@ -321,9 +327,9 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
           const SizedBox(height: 12),
           tabla(datos.ligaDelTorneo(_ligaMovil) ?? datos.ligasActuales.first.id),
         ],
-        const Text(
-          'Liga de 5: cada equipo juega 4 partidos · los 4 primeros pasan a semifinales (1º vs 4º · 2º vs 3º) · empate a puntos: lo resuelve la organización según el reglamento',
-          style: TextStyle(color: MarbelColors.apagado, fontSize: 12),
+        Text(
+          '${datos.ligasActuales.isEmpty ? '' : '${datos.formatoLiga(datos.ligasActuales.first.id)} · '}empate a puntos: lo resuelve la organización según el reglamento',
+          style: const TextStyle(color: MarbelColors.apagado, fontSize: 12),
         ),
       ],
     );

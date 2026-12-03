@@ -30,6 +30,14 @@ class Nivel {
 
   static const todos = [iniciacion, medio, elite, femenino];
 
+  /// En torneos sin niveles (`"sin_niveles": true` en el proyecto): cada
+  /// categoría con su color, y sin nombre de nivel.
+  factory Nivel.categoria(String nombre, Color color) =>
+      Nivel('categoria', nombre, color, const Color(0xFF06102B));
+
+  /// No se escribe su nombre al lado de la categoría (femenino o torneo sin niveles).
+  bool get sinNombre => id == 'femenino' || id == 'categoria';
+
   static Nivel de(String? id) =>
       todos.firstWhere((n) => n.id == id, orElse: () => medio);
 }

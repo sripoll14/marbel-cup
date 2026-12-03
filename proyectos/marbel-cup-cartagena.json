@@ -28,6 +28,11 @@
       "foto_url": "assets/images/sedes/santa-ana.jpg"
     }
   ],
+  "sin_niveles": true,
+  "colores_categorias": {
+    "Benjamín 1º año": "#2EE6F2",
+    "Benjamín 2º año": "#FFA62B"
+  },
   "portada": {
     "etiqueta": "Fútbol base · Benjamín 1º y 2º año",
     "lema": "Un domingo entero de fútbol en Santa Ana: Benjamín 1º año por la mañana y 2º año por la tarde, 16 equipos y dos campos a la vez.",
@@ -63,7 +68,7 @@
       "titulo": "Equipos de la mañana",
       "subtitulo": "Arriba el grupo A y abajo el grupo B.",
       "equipos": [
-        "E.F. Santa Ana - Cartagena",
+        "E.F. Santa Ana",
         "Real Murcia C.F. B",
         "Deportiva Minera",
         "Selección Murciana Blanca",
@@ -81,8 +86,8 @@
       "equipos": [
         "Selección Murciana Azul",
         "Catral Castrum C.F.",
-        "E.F. Santa Ana - Cartagena",
-        "Ranero Club de Fútbol",
+        "E.F. Santa Ana",
+        "Ranero CF",
         "Academia Afán",
         "Kelme C.F.",
         "Real Murcia C.F. A",
@@ -107,7 +112,7 @@
       "titulo": "Equipos de la mañana",
       "subtitulo": "Arriba el grupo A y abajo el grupo B.",
       "equipos": [
-        "E.F. Santa Ana - Cartagena",
+        "E.F. Santa Ana",
         "Real Murcia C.F. B",
         "Deportiva Minera",
         "Selección Murciana Blanca",
@@ -125,8 +130,8 @@
       "equipos": [
         "Selección Murciana Azul",
         "Catral Castrum C.F.",
-        "E.F. Santa Ana - Cartagena",
-        "Ranero Club de Fútbol",
+        "E.F. Santa Ana",
+        "Ranero CF",
         "Academia Afán",
         "Kelme C.F.",
         "Real Murcia C.F. A",
@@ -228,7 +233,7 @@
         ],
         [
           "¿Cuántos partidos juega cada equipo?",
-          "Mínimo 4: tres de grupo y uno de semifinal o consolación. Después, final o partido por el 3º y 4º puesto según el resultado."
+          "Mínimo 3, los de su grupo. Después, según cómo quede, semifinal o consolación, y la final o el partido por el 3º y 4º puesto."
         ],
         [
           "¿Hay balones para calentar?",
@@ -247,11 +252,6 @@
           "Benjamín 1º año a las 14:00 y Benjamín 2º año a las 20:45. Todos los equipos tienen que quedarse para recibir trofeos y obsequios."
         ]
       ]
-    },
-    {
-      "tipo": "imagen",
-      "titulo": "Cartel oficial",
-      "url": "assets/images/torneos/cartagena-cartel.jpg"
     },
     {
       "tipo": "imagen",

@@ -325,7 +325,7 @@ class _PrediccionState extends State<_Prediccion> {
       const AvisoAlias(),
       if (!ancho) ...[_Cierre(ligaId: widget.ligaId), const SizedBox(height: 14)],
       paso('1 · ¿Quién gana la liga?', '+3 pts',
-          'Liga de ${equipos.length} equipos: cada uno juega 4 partidos y los 4 primeros pasan a semifinales.',
+          '${datos.formatoLiga(widget.ligaId)}.',
           botones(equipos, (e) => _lw == e, (e) => _cambio(() {
                 _lw = e;
                 if (_out == e) _out = null;

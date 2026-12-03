@@ -485,9 +485,9 @@ class Datos extends ChangeNotifier {
     final l = liga(ligaId);
     if (l == null) return '';
     final c = categoria(l.categoriaId);
-    final n = Nivel.de(l.nivelId);
+    final n = nivelDeLiga(ligaId);
     final cat = corto ? (c?.corto ?? '') : (c?.nombre ?? '');
-    final base = n.id == 'femenino' ? cat : '$cat · ${n.nombre}';
+    final base = n.sinNombre ? cat : '$cat · ${n.nombre}';
     return l.grupo == null || sinGrupo ? base : '$base · Grupo ${l.grupo}';
   }
 
@@ -511,7 +511,34 @@ class Datos extends ChangeNotifier {
       .toList()
     ..sort((a, b) => (a.grupo ?? '').compareTo(b.grupo ?? ''));
 
-  Nivel nivelDeLiga(String ligaId) => Nivel.de(liga(ligaId)?.nivelId);
+  /// Nivel de una liga (su color y nombre). En un torneo sin niveles, el de su categoría.
+  Nivel nivelDeLiga(String ligaId) {
+    final l = liga(ligaId);
+    final p = l == null ? null : torneos.where((t) => t.id == l.torneoId).firstOrNull?.proyecto;
+    if (l != null && p != null && p.sinNiveles) {
+      final c = categoria(l.categoriaId);
+      return Nivel.categoria(c?.nombre ?? '', p.colorCategoria(c?.nombre));
+    }
+    return Nivel.de(l?.nivelId);
+  }
+
+  /// Cómo se juega una liga, en una línea: «Liga de 4 equipos: cada uno juega
+  /// 3 partidos · los 2 primeros de cada grupo pasan a semifinales…».
+  String formatoLiga(String ligaId) {
+    final l = liga(ligaId);
+    final n = equiposDeLiga[ligaId]?.length ?? 0;
+    final jugados = n > 1 ? n - 1 : 0;
+    final grupos = l == null ? 1 : gruposDe(l).length;
+    final pasan = !enFaseConjunta(ligaId)
+        ? 'los 4 primeros pasan a semifinales (1º vs 4º · 2º vs 3º)'
+        : grupos == 2
+            ? 'los 2 primeros de cada grupo pasan a semifinales (1º A vs 2º B · 1º B vs 2º A)'
+            : 'los primeros de cada grupo pasan a semifinales';
+    return 'Liga de $n equipos: cada uno juega $jugados ${jugados == 1 ? 'partido' : 'partidos'} · $pasan';
+  }
+
+  /// ¿El torneo elegido no tiene niveles? (no salen los filtros de nivel)
+  bool get sinNiveles => proyecto?.sinNiveles ?? false;
 
   /// Ligas en las que juega un equipo.
   List<Liga> ligasDeEquipo(String equipoId) => ligasActuales

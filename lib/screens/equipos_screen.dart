@@ -28,7 +28,7 @@ class _EquiposScreenState extends State<EquiposScreen> {
   /// Categoría y nivel de un equipo (según las ligas en las que está).
   List<(Categoria?, Nivel)> _ligas(Equipo e) => datos
       .ligasDeEquipo(e.id)
-      .map((l) => (datos.categoria(l.categoriaId), Nivel.de(l.nivelId)))
+      .map((l) => (datos.categoria(l.categoriaId), datos.nivelDeLiga(l.id)))
       .toList();
 
   /// Equipos que se enseñan: los inscritos en este torneo (con liga o aún
@@ -147,7 +147,7 @@ class _EquiposScreenState extends State<EquiposScreen> {
       const SizedBox(height: 14),
       AnchoMax(
         child: Wrap(spacing: 24, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          if (!datos.sinNiveles) Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text('NIVEL', style: MarbelText.etiqueta(color: MarbelColors.apagado)),
             ChipFiltro(texto: 'Todos', punto: MarbelColors.blanco, elegido: _nivel == 'todos', onTap: () => setState(() => _nivel = 'todos')),
             for (final n in [Nivel.iniciacion, Nivel.medio, Nivel.elite])
@@ -253,7 +253,7 @@ class _TarjetaEquipo extends StatelessWidget {
                     const Pastilla('Categoría por confirmar', fondo: Color(0xFF1E2672), color: MarbelColors.apagado)
                   else
                     for (final (c, n) in ligas)
-                      Pastilla.nivel(n, texto: n.id == 'femenino' ? (c?.corto ?? '') : '${c?.corto ?? ''} · ${n.nombre}'),
+                      Pastilla.nivel(n, texto: n.sinNombre ? (c?.corto ?? '') : '${c?.corto ?? ''} · ${n.nombre}'),
                 ]),
               ],
             ),

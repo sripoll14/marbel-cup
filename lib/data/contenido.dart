@@ -21,7 +21,9 @@ class Bloque {
   final List<Nivel> niveles;
   final Franja franja;
 
-  String get nivelesTexto => niveles.map((n) => n.nombre).join(' – ');
+  String get nivelesTexto => niveles.isNotEmpty && niveles.first.id == 'categoria'
+      ? switch (franja) { Franja.manana => 'Por la mañana', Franja.tarde => 'Por la tarde', _ => 'Todo el día' }
+      : niveles.map((n) => n.nombre).join(' – ');
 }
 
 class DiaHorario {

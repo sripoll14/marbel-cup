@@ -226,7 +226,7 @@ class _CompeticionState extends State<Competicion> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    '${datos.nombreLiga(ligaId, corto: false)} · Liga de ${datos.equiposDeLiga[ligaId]?.length ?? 0} equipos · los 4 primeros pasan a semifinales',
+                    '${datos.nombreLiga(ligaId, corto: false)} · ${datos.formatoLiga(ligaId)}',
                     style: const TextStyle(color: MarbelColors.apagado, fontSize: 14),
                   ),
                 ),

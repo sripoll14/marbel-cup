@@ -43,6 +43,21 @@ class Proyecto {
           if (s is Map) Map<String, dynamic>.from(s),
       ];
 
+  /// Torneo sin niveles (iniciación, medio…): no salen y cada categoría va de un color.
+  bool get sinNiveles => json['sin_niveles'] == true;
+
+  /// Color de una categoría en un torneo sin niveles (`colores_categorias`).
+  Color colorCategoria(String? nombre) {
+    final m = _mapa(json['colores_categorias']);
+    final hex = '${m[nombre] ?? ''}'.replaceAll('#', '');
+    final v = int.tryParse(hex, radix: 16);
+    if (v != null && hex.length == 6) return Color(0xFF000000 | v);
+    // Sin color puesto: uno de una lista, según el orden de la categoría
+    const lista = [Color(0xFF2EE6F2), Color(0xFFFFA62B), Color(0xFFB98CFF), Color(0xFF7CF29C)];
+    final i = m.isEmpty ? 0 : m.keys.toList().indexOf(nombre ?? '');
+    return lista[(i < 0 ? 0 : i) % lista.length];
+  }
+
   /// 'todos' = en «Equipos» salen todos los clubes; si no, solo los inscritos.
   bool get todosLosEquipos => json['equipos'] == 'todos';
 
@@ -73,7 +88,7 @@ class Proyecto {
   /// Cuadro «qué se juega cada día en cada sede» (el primero que haya).
   List<DiaHorario> get horario {
     for (final b in [...bloquesInfo, ...bloquesInicio]) {
-      if (b['tipo'] == 'horario') return horarioDe(b);
+      if (b['tipo'] == 'horario') return horarioDe(b, proyecto: this);
     }
     return const [];
   }
@@ -114,7 +129,7 @@ class Proyecto {
 }
 
 /// Cuadro de horarios de un bloque `horario`.
-List<DiaHorario> horarioDe(Map<String, dynamic> bloque) => [
+List<DiaHorario> horarioDe(Map<String, dynamic> bloque, {Proyecto? proyecto}) => [
       for (final d in _lista(bloque['dias']))
         if (d is Map && DateTime.tryParse('${d['dia']}') != null)
           DiaHorario(soloDia(DateTime.parse('${d['dia']}')), [
@@ -124,7 +139,9 @@ List<DiaHorario> horarioDe(Map<String, dynamic> bloque) => [
                   if (x is Map)
                     Bloque(
                       '${x['categoria'] ?? ''}',
-                      [for (final n in _lista(x['niveles'])) Nivel.de('$n')],
+                      proyecto?.sinNiveles ?? false
+                          ? [Nivel.categoria('${x['categoria'] ?? ''}', proyecto!.colorCategoria('${x['categoria'] ?? ''}'))]
+                          : [for (final n in _lista(x['niveles'])) Nivel.de('$n')],
                       switch (x['franja']) { 'manana' => Franja.manana, 'tarde' => Franja.tarde, _ => Franja.todoElDia },
                     ),
               ],

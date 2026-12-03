@@ -189,7 +189,7 @@ class _HorarioState extends State<_Horario> {
 
   @override
   Widget build(BuildContext context) {
-    final dias = horarioDe(widget.b);
+    final dias = horarioDe(widget.b, proyecto: datos.proyecto);
     final niveles = <Nivel>[];
     for (final d in dias) {
       for (final s in d.sedes) {
