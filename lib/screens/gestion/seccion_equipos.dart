@@ -348,6 +348,67 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
     }, ok: 'Inscrito');
   }
 
+  /// Pasa a un equipo a otro grupo de la misma categoría y nivel (o divide la
+  /// liga en grupos), sin tener que quitarlo e inscribirlo otra vez.
+  Future<void> _cambiarGrupo(Equipo e, Liga l) async {
+    final t = datos.torneo;
+    if (t == null) return;
+    if (datos.partidosDeLiga(l.id).any((p) => p.localId == e.id || p.visitanteId == e.id)) {
+      avisar(context,
+          '${e.nombre} ya tiene partidos en ${datos.nombreLiga(l.id)}. Para cambiarlo de grupo, borra antes ese calendario en «Calendario y sedes».',
+          error: true);
+      return;
+    }
+    final otros = [for (final g in datos.gruposDe(l)) if (g.id != l.id) g];
+    final sinGrupos = l.grupo == null && otros.isEmpty;
+    String? destino = otros.isNotEmpty ? otros.first.id : 'nuevo';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) => AlertDialog(
+          backgroundColor: MarbelColors.tarjeta,
+          title: Text('Cambiar de grupo a ${e.nombre}'),
+          content: SizedBox(
+            width: 400,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('Ahora está en ${datos.nombreLiga(l.id)}.', style: const TextStyle(color: MarbelColors.texto2)),
+              const SizedBox(height: 12),
+              Desplegable<String>(
+                etiqueta: 'Pasarlo a',
+                valor: destino,
+                opciones: [
+                  for (final g in otros)
+                    (g.id, '${g.grupo == null ? 'Grupo único' : 'Grupo ${g.grupo}'} (${datos.equiposDeLiga[g.id]?.length ?? 0} equipos)'),
+                  ('nuevo', sinGrupos ? 'Dividir: crear grupo B' : 'Un grupo nuevo'),
+                ],
+                onCambio: (v) => set(() => destino = v),
+              ),
+              if (destino == 'nuevo' && sinGrupos)
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text('La liga que ya existe pasará a ser el grupo A (con el resto de equipos), y este equipo irá al grupo B.',
+                      style: TextStyle(color: MarbelColors.medio, fontSize: 12)),
+                ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('CAMBIAR')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || destino == null || !mounted) return;
+    await ejecutar(context, () async {
+      final nueva = destino == 'nuevo'
+          ? await db.rpc('nuevo_grupo', params: {'p_torneo': t.id, 'p_categoria': l.categoriaId, 'p_nivel': l.nivelId}) as String
+          : destino!;
+      await db.from('liga_equipos').upsert({'liga_id': nueva, 'equipo_id': e.id});
+      await db.from('liga_equipos').delete().eq('liga_id', l.id).eq('equipo_id', e.id);
+      await datos.recargar();
+    }, ok: 'Cambiado de grupo');
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = datos.torneo;
@@ -369,7 +430,8 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
         'Para apuntar a uno que ya existe (por ejemplo, de otro torneo), búscalo en «Sin inscribir». '
         'Si aún no sabes su liga, apúntalo al torneo y ya le pondrás la liga. '
         'Un mismo club puede jugar en varias categorías: inscríbelo en cada liga. '
-        'Si un club tiene dos equipos en la misma categoría, en su menú ⋮ usa «Añadir otro equipo del club (B, Azul…)».',
+        'Si un club tiene dos equipos en la misma categoría, en su menú ⋮ usa «Añadir otro equipo del club (B, Azul…)». '
+        'Para pasar un equipo a otro grupo (A, B…), toca su categoría; la ✕ lo quita de ella.',
         style: const TextStyle(color: MarbelColors.apagado),
       ),
       const SizedBox(height: 12),
@@ -485,7 +547,11 @@ class _SeccionEquiposState extends State<SeccionEquipos> {
               for (final l in datos.ligasDeEquipo(e.id))
                 InputChip(
                   label: Text(datos.nombreLiga(l.id)),
+                  avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
+                  tooltip: 'Cambiar de grupo',
                   backgroundColor: Nivel.de(l.nivelId).color.withValues(alpha: .18),
+                  onPressed: () => _cambiarGrupo(e, l),
+                  deleteButtonTooltipMessage: 'Quitar de esta liga',
                   onDeleted: () async {
                     if (await confirmar(context, '¿Quitar de la liga?', '${e.nombre} dejará de estar en ${datos.nombreLiga(l.id)}.',
                             boton: 'Quitar') &&
