@@ -74,7 +74,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
         ChipFiltro(
             texto: 'Todos', punto: MarbelColors.blanco, elegido: _nivel == 'todos',
             colorElegido: MarbelColors.blanco, onTap: () => setState(() => _nivel = 'todos')),
-        for (final n in Nivel.todos)
+        for (final n in datos.nivelesDelTorneo)
           ChipFiltro(
               texto: n.nombre, punto: n.color, elegido: _nivel == n.id,
               colorElegido: MarbelColors.blanco, onTap: () => setState(() => _nivel = n.id)),
@@ -206,7 +206,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
                   texto: '★ Mis favoritos', elegido: _soloFavoritos, colorElegido: MarbelColors.medio,
                   onTap: () => setState(() => _soloFavoritos = !_soloFavoritos)),
               if (!datos.sinNiveles)
-              for (final n in Nivel.todos)
+              for (final n in datos.nivelesDelTorneo)
                 ChipFiltro(
                     texto: n.nombre, punto: n.color, elegido: _nivel == n.id, colorElegido: MarbelColors.blanco,
                     onTap: () => setState(() => _nivel = _nivel == n.id ? 'todos' : n.id)),

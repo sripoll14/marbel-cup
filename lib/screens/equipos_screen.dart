@@ -150,9 +150,10 @@ class _EquiposScreenState extends State<EquiposScreen> {
           if (!datos.sinNiveles) Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text('NIVEL', style: MarbelText.etiqueta(color: MarbelColors.apagado)),
             ChipFiltro(texto: 'Todos', punto: MarbelColors.blanco, elegido: _nivel == 'todos', onTap: () => setState(() => _nivel = 'todos')),
-            for (final n in [Nivel.iniciacion, Nivel.medio, Nivel.elite])
+            for (final n in datos.nivelesDelTorneo.where((n) => n.id != 'femenino'))
               ChipFiltro(texto: n.nombre, punto: n.color, elegido: _nivel == n.id, onTap: () => setState(() => _nivel = n.id)),
           ]),
+          if (datos.nivelesDelTorneo.any((n) => n.id == 'femenino'))
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text('GÉNERO', style: MarbelText.etiqueta(color: MarbelColors.apagado)),
             for (final g in ['Todos', 'Masculino', 'Femenino'])

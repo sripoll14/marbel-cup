@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import 'contenido.dart';
 import 'modelos.dart';
 import 'proyecto.dart';
 import 'sesion.dart';
@@ -537,6 +538,19 @@ class Datos extends ChangeNotifier {
     return 'Liga de $n equipos: cada uno juega $jugados ${jugados == 1 ? 'partido' : 'partidos'} · $pasan';
   }
 
+  /// Niveles que tiene el torneo elegido (los de sus ligas y su cuadro de
+  /// horarios), en orden. Sirve para los filtros: si no hay femenino, no sale.
+  List<Nivel> get nivelesDelTorneo {
+    final ids = <String>{
+      for (final l in ligasActuales) l.nivelId,
+      for (final d in proyecto?.horario ?? const <DiaHorario>[])
+        for (final s in d.sedes)
+          for (final b in s)
+            for (final n in b.niveles) n.id,
+    };
+    return Nivel.todos.where((n) => ids.contains(n.id)).toList();
+  }
+
   /// ¿El torneo elegido no tiene niveles? (no salen los filtros de nivel)
   bool get sinNiveles => proyecto?.sinNiveles ?? false;
 
@@ -620,8 +634,29 @@ class Datos extends ChangeNotifier {
   }
 
   /// La Porra de una liga se cierra 30 min antes de su primer partido.
+  /// La Porra va por grupos (A, B…): una porra por categoría, con el ganador
+  /// de cada grupo y la fase final conjunta (1º A – 2º B · 1º B – 2º A).
+  bool porraPorGrupos(String ligaId) {
+    final l = liga(ligaId);
+    return l != null && gruposDe(l).length > 1;
+  }
+
+  /// Liga en la que se guarda la porra (finalistas, campeón, 3º): la del
+  /// grupo A si hay grupos (ahí va la fase final conjunta); si no, la propia.
+  String ligaPorra(String ligaId) {
+    final l = liga(ligaId);
+    if (l == null) return ligaId;
+    final g = gruposDe(l);
+    return g.length > 1 ? g.first.id : ligaId;
+  }
+
+  /// La Porra se cierra 30 min antes del primer partido (de cualquier grupo).
   DateTime? cierrePorra(String ligaId) {
-    final ps = partidosDeLiga(ligaId);
+    final l = liga(ligaId);
+    final ps = [
+      for (final g in l == null ? const <Liga>[] : gruposDe(l)) ...partidosDeLiga(g.id),
+      if (l == null) ...partidosDeLiga(ligaId),
+    ];
     if (ps.isEmpty) return null;
     final primero = ps.map((p) => p.hora).reduce((a, b) => a.isBefore(b) ? a : b);
     return primero.subtract(const Duration(minutes: 30));

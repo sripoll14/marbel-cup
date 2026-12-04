@@ -10,9 +10,12 @@ import 'partidos.dart';
 /// Elección de liga: categoría + nivel. Empieza en la liga del primer equipo
 /// favorito (si lo hay) o en la primera liga del torneo.
 class SelectorLiga extends StatelessWidget {
-  const SelectorLiga({super.key, required this.ligaId, required this.onCambio});
+  const SelectorLiga({super.key, required this.ligaId, required this.onCambio, this.sinGrupo = false});
   final String? ligaId;
   final ValueChanged<String> onCambio;
+
+  /// No enseña el desplegable «Grupo» (La Porra va por categoría, con todos sus grupos).
+  final bool sinGrupo;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +80,7 @@ class SelectorLiga extends StatelessWidget {
             final l = ligas.firstWhere((x) => x.categoriaId == actual.categoriaId && x.nivelId == n);
             onCambio(l.id);
           }),
-        if (grupos.length > 1)
+        if (grupos.length > 1 && !sinGrupo)
           desplegable<String>('Grupo', actual.id, [for (final g in grupos) (g.id, 'Grupo ${g.grupo ?? ''}')], onCambio),
       ],
     );

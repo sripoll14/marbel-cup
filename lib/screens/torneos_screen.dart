@@ -138,15 +138,18 @@ class _CabeceraTorneo extends StatelessWidget {
           onPressed: () => context.go('/torneos'),
           icon: const Icon(Icons.chevron_left_rounded),
         ),
-      Expanded(
+      Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(t.nombre.toUpperCase(),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: MarbelText.titular(ancho ? 30 : 22)),
           Text([t.fechasTexto, if (t.lugar != null) t.lugar!].join(' · '),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: MarbelColors.apagado, fontSize: 13)),
-          ContadorLinea(t),
+          // En el móvil, la cuenta atrás debajo; en el ordenador, a la derecha del nombre
+          if (!ancho) ContadorLinea(t),
         ]),
       ),
+      if (ancho) ...[const SizedBox(width: 20), ContadorLinea(t, arriba: false)],
+      const Spacer(),
       if (ancho && admiteInscripciones(t)) ...[
         const SizedBox(width: 12),
         FilledButton(onPressed: () => abrir(enlaceInscripcion(t)), child: const Text('INSCRIBE TU EQUIPO')),

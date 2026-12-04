@@ -271,8 +271,11 @@ class _ContadorTorneoState extends State<ContadorTorneo> {
 /// Cuenta atrás en una línea, para la cabecera de la página del torneo:
 /// «EMPIEZA EN 2 DÍAS · 10:23:05», «● SE ESTÁ JUGANDO AHORA»… Nada si ya ha acabado.
 class ContadorLinea extends StatefulWidget {
-  const ContadorLinea(this.t, {super.key});
+  const ContadorLinea(this.t, {super.key, this.arriba = true});
   final Torneo t;
+
+  /// Con hueco arriba (cuando va debajo del nombre).
+  final bool arriba;
 
   @override
   State<ContadorLinea> createState() => _ContadorLineaState();
@@ -333,7 +336,7 @@ class _ContadorLineaState extends State<ContadorLinea> {
       );
     }
     return Container(
-      margin: const EdgeInsets.only(top: 6),
+      margin: EdgeInsets.only(top: widget.arriba ? 6 : 0),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: MarbelColors.fondo.withValues(alpha: .55),

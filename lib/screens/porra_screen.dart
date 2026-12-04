@@ -13,6 +13,7 @@ import '../widgets/marco_app.dart';
 
 /// La Porra: predicciones por liga + ranking.
 /// Puntos: ganador liga 3 · 5º 2 · cada finalista 4 · campeón 8 · 3er puesto 2.
+/// Con grupos (A, B…): ganador de cada grupo 3 · cada finalista 4 · campeón 8 · 3er puesto 2.
 class PorraScreen extends StatefulWidget {
   const PorraScreen({super.key});
 
@@ -33,19 +34,23 @@ class _PorraScreenState extends State<PorraScreen> {
         builder: (context, _) {
           final ancho = esAncho(context);
           _liga ??= ligaInicial();
-          final ligaId = datos.ligaDelTorneo(_liga);
+          final elegida = datos.ligaDelTorneo(_liga);
+          // Con grupos, una sola porra por categoría (se guarda en el grupo A)
+          final ligaId = elegida == null ? null : datos.ligaPorra(elegida);
 
           final juego = !sesion.conectado
               ? _sinCuenta()
               : ligaId == null
                   ? const EstadoVacio('La Porra se abre cuando la organización publique las ligas. ¡Vuelve pronto!',
                       icono: Icons.emoji_events_outlined)
-                  : _Prediccion(key: ValueKey(ligaId), ligaId: ligaId);
+                  : datos.porraPorGrupos(ligaId)
+                      ? _PrediccionGrupos(key: ValueKey('g$ligaId'), ligaId: ligaId)
+                      : _Prediccion(key: ValueKey(ligaId), ligaId: ligaId);
 
           final selector = ligaId == null
               ? const SizedBox.shrink()
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SelectorLiga(ligaId: ligaId, onCambio: (l) => setState(() => _liga = l)),
+                  SelectorLiga(ligaId: ligaId, sinGrupo: true, onCambio: (l) => setState(() => _liga = l)),
                   const SizedBox(height: 6),
                   const Text('Puedes hacer una porra por cada categoría.', style: TextStyle(color: MarbelColors.apagado, fontSize: 13)),
                 ]);
@@ -372,6 +377,206 @@ class _PrediccionState extends State<_Prediccion> {
       Wrap(spacing: 16, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
         BotonCian(cerrada ? 'Porra cerrada' : 'Guardar mi porra', onTap: cerrada ? null : _guardar, cargando: _guardando),
         Text('$hechas de 6 predicciones hechas', style: const TextStyle(color: MarbelColors.apagado)),
+        if (_guardado)
+          const Text('✓ Guardada · puedes cambiarla hasta el cierre',
+              style: TextStyle(color: MarbelColors.elite, fontWeight: FontWeight.w700)),
+      ]),
+    ]);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Predicción de una categoría con grupos (A, B…) y fase final conjunta
+// ---------------------------------------------------------------------------
+class _PrediccionGrupos extends StatefulWidget {
+  const _PrediccionGrupos({super.key, required this.ligaId});
+
+  /// Liga del grupo A: ahí se guardan finalistas, campeón y 3er puesto.
+  final String ligaId;
+
+  @override
+  State<_PrediccionGrupos> createState() => _PrediccionGruposState();
+}
+
+class _PrediccionGruposState extends State<_PrediccionGrupos> {
+  final Map<String, String> _ganador = {}; // grupo (liga) → equipo
+  List<String> _fz = []; // finalistas
+  String? _ch; // campeón
+  String? _t3; // 3er puesto
+  bool _cargando = true;
+  bool _guardando = false;
+  bool _guardado = false;
+
+  List<Liga> get _grupos {
+    final l = datos.liga(widget.ligaId);
+    return l == null ? const [] : datos.gruposDe(l);
+  }
+
+  List<String> get _ids => [for (final g in _grupos) g.id];
+
+  @override
+  void initState() {
+    super.initState();
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    try {
+      final filas = await db.from('predicciones').select().inFilter('liga_id', _ids);
+      for (final f in filas) {
+        final e = f['equipo_id'] as String;
+        switch (f['tipo']) {
+          case 'campeon_liga':
+            _ganador[f['liga_id'] as String] = e;
+          case 'finalista':
+            if (f['liga_id'] == widget.ligaId) _fz.add(e);
+          case 'campeon':
+            if (f['liga_id'] == widget.ligaId) _ch = e;
+          case 'tercer_puesto':
+            if (f['liga_id'] == widget.ligaId) _t3 = e;
+        }
+      }
+      _guardado = filas.isNotEmpty;
+    } catch (_) {}
+    if (mounted) setState(() => _cargando = false);
+  }
+
+  Future<void> _guardar() async {
+    if (!(sesion.perfil?.puedeParticipar ?? false)) {
+      await sesion.recargarPerfil();
+      if (!mounted) return;
+      if (!(sesion.perfil?.puedeParticipar ?? false)) {
+        if (!await dialogoAlias(context)) return;
+        if (!mounted) return;
+      }
+    }
+    setState(() => _guardando = true);
+    try {
+      await db.from('predicciones').delete().inFilter('liga_id', _ids).eq('usuario_id', sesion.usuario!.id);
+      final filas = [
+        for (final g in _grupos)
+          if (_ganador[g.id] != null) {'liga_id': g.id, 'tipo': 'campeon_liga', 'equipo_id': _ganador[g.id]},
+        for (final f in _fz) {'liga_id': widget.ligaId, 'tipo': 'finalista', 'equipo_id': f},
+        if (_ch != null) {'liga_id': widget.ligaId, 'tipo': 'campeon', 'equipo_id': _ch},
+        if (_t3 != null) {'liga_id': widget.ligaId, 'tipo': 'tercer_puesto', 'equipo_id': _t3},
+      ];
+      if (filas.isNotEmpty) await db.from('predicciones').insert(filas);
+      setState(() => _guardado = true);
+      if (mounted) avisar(context, '✓ Porra guardada. Puedes cambiarla hasta el cierre.');
+    } catch (e) {
+      if (mounted) avisar(context, 'No se ha podido guardar: ${mensajeError(e)}', error: true);
+    }
+    if (mounted) setState(() => _guardando = false);
+  }
+
+  void _cambio(VoidCallback f) => setState(() {
+        f();
+        _guardado = false;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    if (_cargando) return const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()));
+    final grupos = _grupos;
+    final porGrupo = {for (final g in grupos) g.id: datos.equiposDeLiga[g.id] ?? const <String>[]};
+    if (grupos.isEmpty || porGrupo.values.any((e) => e.length < 2)) {
+      return const EstadoVacio('Los grupos aún no tienen sus equipos. La porra se abre cuando estén todos.');
+    }
+    final todos = [for (final e in porGrupo.values) ...e];
+    final cerrada = !datos.porraAbierta(widget.ligaId);
+    final ancho = esAncho(context);
+    final restantes = _fz.length < 2 ? <String>[] : todos.where((e) => !_fz.contains(e)).toList();
+    final total = grupos.length + 4;
+    final hechas = _ganador.length + _fz.length + (_ch != null ? 1 : 0) + (_t3 != null ? 1 : 0);
+    final letras = grupos.map((g) => g.grupo ?? '').toList();
+    final semis = grupos.length == 2
+        ? 'Semis: 1º ${letras[0]} vs 2º ${letras[1]} y 1º ${letras[1]} vs 2º ${letras[0]}.'
+        : 'A semis pasan los primeros de cada grupo.';
+
+    Widget paso(String titulo, String puntos, String ayuda, Widget hijo) => Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Tarjeta(
+            padding: const EdgeInsets.all(20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.end, children: [
+                Text(titulo.toUpperCase(), style: MarbelText.titular(ancho ? 30 : 24).copyWith(fontStyle: FontStyle.normal)),
+                Text(puntos, style: const TextStyle(color: MarbelColors.cian, fontWeight: FontWeight.w700)),
+              ]),
+              const SizedBox(height: 4),
+              Text(ayuda, style: const TextStyle(color: MarbelColors.apagado, fontSize: 14)),
+              const SizedBox(height: 12),
+              hijo,
+            ]),
+          ),
+        );
+
+    Widget botones(List<String> ids, bool Function(String) elegido, void Function(String) tocar,
+        {bool Function(String)? desactivado, Color colorElegido = MarbelColors.cian, String marca = '★'}) {
+      return LayoutBuilder(builder: (context, c) {
+        final cols = ancho ? 4 : 2;
+        final w = (c.maxWidth - 10 * (cols - 1)) / cols;
+        return Wrap(spacing: 10, runSpacing: 10, children: [
+          for (final id in ids)
+            SizedBox(
+              width: w,
+              child: _BotonEquipo(
+                equipoId: id,
+                elegido: elegido(id),
+                desactivado: cerrada || (desactivado?.call(id) ?? false),
+                colorElegido: colorElegido,
+                marca: marca,
+                onTap: () => tocar(id),
+              ),
+            ),
+        ]);
+      });
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const AvisoAlias(),
+      if (!ancho) ...[_Cierre(ligaId: widget.ligaId), const SizedBox(height: 14)],
+      paso('1 · ¿Quién gana cada grupo?', '+3 pts por grupo', '${datos.formatoLiga(widget.ligaId)}.',
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final g in grupos) ...[
+              Text('GRUPO ${g.grupo ?? ''}', style: MarbelText.etiqueta(color: MarbelColors.cian)),
+              const SizedBox(height: 8),
+              botones(porGrupo[g.id]!, (e) => _ganador[g.id] == e, (e) => _cambio(() => _ganador[g.id] = e)),
+              const SizedBox(height: 14),
+            ],
+          ])),
+      paso('2 · Finalistas y campeón', '+4 por finalista · +8 campeón',
+          '$semis Marca los 2 equipos que llegan a la final y después toca tu campeón.',
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            botones(todos, (e) => _fz.contains(e), (e) => _cambio(() {
+                  if (_fz.contains(e)) {
+                    _fz.remove(e);
+                  } else if (_fz.length < 2) {
+                    _fz = [..._fz, e];
+                  }
+                  _ch = null;
+                  if (_t3 != null && _fz.contains(_t3)) _t3 = null;
+                }), desactivado: (e) => _fz.length >= 2 && !_fz.contains(e), marca: '✓'),
+            const SizedBox(height: 14),
+            Text('TU FINAL', style: MarbelText.etiqueta(color: MarbelColors.medio)),
+            const SizedBox(height: 8),
+            if (_fz.length < 2)
+              const Text('Marca los dos finalistas para elegir campeón.', style: TextStyle(color: MarbelColors.apagado))
+            else
+              botones(_fz, (e) => _ch == e, (e) => _cambio(() => _ch = e), colorElegido: MarbelColors.medio, marca: '🏆'),
+            const SizedBox(height: 16),
+            Text('TU 3ER PUESTO 🥉', style: MarbelText.etiqueta(color: const Color(0xFFE0A060))),
+            const SizedBox(height: 8),
+            if (restantes.isEmpty)
+              const Text('Se elige cuando hayas marcado los dos finalistas.', style: TextStyle(color: MarbelColors.apagado))
+            else
+              botones(restantes, (e) => _t3 == e, (e) => _cambio(() => _t3 = e), colorElegido: const Color(0xFFCD7F32), marca: '🥉'),
+            const SizedBox(height: 8),
+            const Text('+2 pts por acertar el 3er puesto',
+                style: TextStyle(color: MarbelColors.cian, fontWeight: FontWeight.w700, fontSize: 13)),
+          ])),
+      Wrap(spacing: 16, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        BotonCian(cerrada ? 'Porra cerrada' : 'Guardar mi porra', onTap: cerrada ? null : _guardar, cargando: _guardando),
+        Text('$hechas de $total predicciones hechas', style: const TextStyle(color: MarbelColors.apagado)),
         if (_guardado)
           const Text('✓ Guardada · puedes cambiarla hasta el cierre',
               style: TextStyle(color: MarbelColors.elite, fontWeight: FontWeight.w700)),

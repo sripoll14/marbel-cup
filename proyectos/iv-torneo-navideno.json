@@ -22,7 +22,7 @@
     "Bigastro"
   ],
   "portada": {
-    "etiqueta": "Fútbol base · F8 y F11 · Masculino y femenino",
+    "etiqueta": "Fútbol base · F8 y F11",
     "lema": "Fútbol, diversión y competición en un torneo único. Tú eliges el nivel y la categoría: cuatro sedes en la Vega Baja, a 10–15 minutos entre ellas.",
     "donde": "Vega Baja · 4 sedes",
     "titulo_info": [
@@ -52,9 +52,9 @@
   "inicio_bloques": [
     {
       "tipo": "niveles",
-      "etiqueta": "3 niveles + femenino",
+      "etiqueta": "3 niveles",
       "titulo": "Tú eliges el nivel",
-      "subtitulo": "En masculino, tres niveles en cada categoría y año; en femenino, nivel único. Mínimo cuatro partidos asegurados para cada equipo.",
+      "subtitulo": "Tres niveles en cada categoría y año. Mínimo cuatro partidos asegurados para cada equipo.",
       "niveles": [
         [
           "iniciacion",
@@ -67,27 +67,16 @@
         [
           "elite",
           "Máximo nivel competitivo"
-        ],
-        [
-          "femenino",
-          "Sub 12 e Infantil F8"
         ]
       ],
       "listas": [
         {
-          "titulo": "Masculino",
+          "titulo": "Categorías",
           "items": [
             "Prebenjamín 1º y 2º año",
             "Benjamín 1º y 2º año",
             "Alevín 1º y 2º año",
             "Infantil 1º y 2º año (mixto) · F11"
-          ]
-        },
-        {
-          "titulo": "Femenino",
-          "items": [
-            "Sub 12",
-            "Infantil · F8"
           ]
         },
         {
@@ -154,22 +143,7 @@
                 "franja": "tarde"
               }
             ],
-            [
-              {
-                "categoria": "Sub 12",
-                "niveles": [
-                  "femenino"
-                ],
-                "franja": "manana"
-              },
-              {
-                "categoria": "F8 Infantil",
-                "niveles": [
-                  "femenino"
-                ],
-                "franja": "tarde"
-              }
-            ]
+            []
           ]
         },
         {
@@ -177,13 +151,6 @@
           "sedes": [
             [],
             [
-              {
-                "categoria": "Prebenjamín 1º año",
-                "niveles": [
-                  "medio"
-                ],
-                "franja": "manana"
-              },
               {
                 "categoria": "Prebenjamín 2º año",
                 "niveles": [

@@ -63,9 +63,10 @@ class _AvisosScreenState extends State<AvisosScreen> {
     }
     if (p[4]) {
       for (final l in datos.ligasActuales) {
+        if (datos.ligaPorra(l.id) != l.id) continue; // con grupos, una sola porra por categoría
         final c = datos.cierrePorra(l.id);
         if (c != null && c.isAfter(ahora) && c.difference(ahora).inHours < 24) {
-          r.add(('🏆', 'La Porra de ${datos.nombreLiga(l.id)} cierra pronto', 'A las ${hhmm(c)} · ¡haz tu predicción!', ahora, false));
+          r.add(('🏆', 'La Porra de ${datos.nombreLiga(l.id, sinGrupo: datos.porraPorGrupos(l.id))} cierra pronto', 'A las ${hhmm(c)} · ¡haz tu predicción!', ahora, false));
         }
       }
     }
