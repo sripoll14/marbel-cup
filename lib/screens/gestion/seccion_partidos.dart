@@ -179,6 +179,7 @@ class _EditorPartido extends StatelessWidget {
           Text(switch (p.fase) {
             Fase.liga => 'Liga · J${p.jornada ?? ''}',
             Fase.semifinal => 'Semifinal ${p.jornada ?? ''}',
+            Fase.consolacion => 'Consolación ${p.jornada ?? ''}',
             Fase.tercerPuesto => '3er y 4º puesto',
             Fase.final_ => 'Final',
           }, style: const TextStyle(color: MarbelColors.apagado, fontWeight: FontWeight.w700)),
@@ -229,7 +230,7 @@ class _EditorPartido extends StatelessWidget {
             child: Desplegable<String>(
               etiqueta: 'Campo',
               valor: p.campo,
-              opciones: const [('Campo 1', 'Campo 1'), ('Campo 2', 'Campo 2'), ('Campo 3', 'Campo 3')],
+              opciones: [for (final c in datos.camposDeSede(p.sedeId, actual: p.campo)) (c, c)],
               onCambio: (v) => _cambiar(context, {'campo': v}),
             ),
           ),
@@ -363,6 +364,7 @@ class _EditorPartido extends StatelessWidget {
           backgroundColor: MarbelColors.tarjeta,
           title: Text(switch (p.fase) {
             Fase.semifinal => 'Semifinal ${p.jornada ?? ''}',
+            Fase.consolacion => 'Consolación ${p.jornada ?? ''}',
             Fase.tercerPuesto => '3er y 4º puesto',
             Fase.final_ => 'Final',
             Fase.liga => 'Liguilla · Jornada ${p.jornada ?? ''}',
@@ -531,6 +533,7 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
                       opciones: const [
                         (Fase.liga, 'Liguilla'),
                         (Fase.semifinal, 'Semifinal'),
+                        (Fase.consolacion, 'Consolación'),
                         (Fase.tercerPuesto, '3er y 4º puesto'),
                         (Fase.final_, 'Final'),
                       ],
@@ -541,14 +544,16 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
                     ),
                   ),
                   const SizedBox(width: 12),
-                  if (fase == Fase.liga || fase == Fase.semifinal)
+                  if (fase == Fase.liga || fase == Fase.semifinal || fase == Fase.consolacion)
                     SizedBox(
                       width: 120,
-                      child: fase == Fase.semifinal
+                      child: fase == Fase.semifinal || fase == Fase.consolacion
                           ? Desplegable<String>(
-                              etiqueta: 'Semifinal',
+                              etiqueta: fase == Fase.semifinal ? 'Semifinal' : 'Consolación',
                               valor: jornada.text,
-                              opciones: const [('1', 'Semi 1'), ('2', 'Semi 2')],
+                              opciones: fase == Fase.semifinal
+                                  ? const [('1', 'Semi 1'), ('2', 'Semi 2')]
+                                  : const [('1', 'Partido 1'), ('2', 'Partido 2')],
                               onCambio: (v) => set(() => jornada.text = v ?? '1'),
                             )
                           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -592,7 +597,7 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
                     child: Desplegable<String>(
                       etiqueta: 'Campo',
                       valor: campo,
-                      opciones: const [('Campo 1', 'Campo 1'), ('Campo 2', 'Campo 2'), ('Campo 3', 'Campo 3')],
+                      opciones: [for (final c in datos.camposDeSede(sede, actual: campo)) (c, c)],
                       onCambio: (v) => set(() => campo = v),
                     ),
                   ),

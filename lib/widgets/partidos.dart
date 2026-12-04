@@ -40,6 +40,7 @@ class TarjetaPartido extends StatelessWidget {
     final fase = switch (p.fase) {
       Fase.liga => p.jornada == null ? 'Liga' : 'Liga · J${p.jornada}',
       Fase.semifinal => 'Semifinal',
+      Fase.consolacion => 'Consolación',
       Fase.tercerPuesto => '3er y 4º puesto',
       Fase.final_ => 'Final',
     };

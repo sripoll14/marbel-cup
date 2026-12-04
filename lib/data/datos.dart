@@ -565,6 +565,18 @@ class Datos extends ChangeNotifier {
   List<Partido> get enDirecto =>
       partidos.where((p) => p.estado == Estado.enJuego).toList();
 
+  /// Campos de una sede: los que ya usan sus partidos (p. ej. «Campo A» y
+  /// «Campo B» en Cartagena) o, si aún no hay, Campo 1, 2 y 3.
+  List<String> camposDeSede(String? sedeId, {String? actual}) {
+    final usados = {
+      for (final p in partidos)
+        if (p.sedeId == sedeId && p.campo != null && p.campo!.trim().isNotEmpty) p.campo!,
+    };
+    final lista = usados.isEmpty ? ['Campo 1', 'Campo 2', 'Campo 3'] : (usados.toList()..sort());
+    if (actual != null && actual.isNotEmpty && !lista.contains(actual)) lista.add(actual);
+    return lista;
+  }
+
   List<Partido> partidosDeEquipo(String equipoId) => partidos
       .where((p) => p.localId == equipoId || p.visitanteId == equipoId)
       .toList();

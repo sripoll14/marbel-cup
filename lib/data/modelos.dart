@@ -207,10 +207,11 @@ class Liga {
   final String? finalEn;
 }
 
-enum Fase { liga, semifinal, tercerPuesto, final_ }
+enum Fase { liga, semifinal, consolacion, tercerPuesto, final_ }
 
 Fase _fase(String s) => switch (s) {
       'semifinal' => Fase.semifinal,
+      'consolacion' => Fase.consolacion,
       'tercer_puesto' => Fase.tercerPuesto,
       'final' => Fase.final_,
       _ => Fase.liga,
@@ -219,6 +220,7 @@ Fase _fase(String s) => switch (s) {
 String faseSql(Fase f) => switch (f) {
       Fase.liga => 'liga',
       Fase.semifinal => 'semifinal',
+      Fase.consolacion => 'consolacion',
       Fase.tercerPuesto => 'tercer_puesto',
       Fase.final_ => 'final',
     };
