@@ -1,0 +1,200 @@
+{
+  "formato": "marbel-cup-torneo",
+  "version": 1,
+  "horas": {
+    "desde": "09:00",
+    "hasta": "21:00"
+  },
+  "sedes": [
+    "Granja de Rocamora",
+    "Albatera"
+  ],
+  "fechas": "26-28 mar",
+  "inicio": "2027-03-26T15:00:00.000Z",
+  "nombre": "Torneo Semana Santa 2027",
+  "equipos": "todos",
+  "portada": {
+    "lema": "Tres días de fútbol en Semana Santa: Prebenjamín, Infantil y Cadete en Granja de Rocamora y Albatera.",
+    "datos": [
+      [
+        "Fechas",
+        "26, 27 y 28 de marzo"
+      ],
+      [
+        "Sedes",
+        "Granja de Rocamora y Albatera"
+      ],
+      [
+        "Modalidades",
+        "Fútbol 8 y 11"
+      ],
+      [
+        "Partidos",
+        "Mínimo 4 por equipo"
+      ]
+    ],
+    "donde": "Vega Baja · 2 sedes",
+    "etiqueta": "Fútbol base · F8 y F11 · Masculino y femenino",
+    "inscripcion": "Inscripciones abiertas · plazas limitadas",
+    "titulo_info": [
+      "Torneo",
+      "Semana Santa"
+    ]
+  },
+  "jornadas": [
+    "2027-03-26",
+    "2027-03-27",
+    "2027-03-28"
+  ],
+  "info_bloques": [
+    {
+      "dias": [
+        {
+          "dia": "2027-03-26",
+          "sedes": [
+            [
+              {
+                "franja": "tarde",
+                "niveles": [],
+                "categoria": "Prebenjamín 2º año F8"
+              }
+            ],
+            [
+              {
+                "franja": "tarde",
+                "niveles": [],
+                "categoria": "Prebenjamín 1º año F8"
+              }
+            ]
+          ]
+        },
+        {
+          "dia": "2027-03-27",
+          "sedes": [
+            [
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Infantil 2º año F11"
+              },
+              {
+                "franja": "todo",
+                "niveles": [
+                  "femenino"
+                ],
+                "categoria": "Infantil femenino F11"
+              }
+            ],
+            [
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Infantil 1º año F11"
+              }
+            ]
+          ]
+        },
+        {
+          "dia": "2027-03-28",
+          "sedes": [
+            [
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Cadete 2º año F11"
+              },
+              {
+                "franja": "todo",
+                "niveles": [
+                  "femenino"
+                ],
+                "categoria": "Cadete femenino F11"
+              }
+            ],
+            [
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Cadete 1º año F11"
+              }
+            ]
+          ]
+        }
+      ],
+      "nota": "Viernes por la tarde, Fútbol 8. Sábado y domingo, todo el día, Fútbol 11.",
+      "tipo": "horario",
+      "titulo": "Qué se juega, cuándo y dónde"
+    },
+    {
+      "tipo": "sedes",
+      "titulo": "Las sedes"
+    },
+    {
+      "tipo": "lista_iconos",
+      "items": [
+        [
+          "pulsera",
+          "Pulsera acreditativa"
+        ],
+        [
+          "calendario",
+          "Mínimo 4 partidos"
+        ],
+        [
+          "silbato",
+          "Árbitros federados"
+        ],
+        [
+          "agua",
+          "Fruta y agua"
+        ],
+        [
+          "camara",
+          "Servicio de fotografía"
+        ],
+        [
+          "estrella",
+          "Diploma individual"
+        ],
+        [
+          "trofeo",
+          "Trofeo a todos los equipos"
+        ],
+        [
+          "medalla",
+          "Medalla a los 3 primeros"
+        ],
+        [
+          "trofeo",
+          "Trofeos individuales"
+        ],
+        [
+          "grupo",
+          "Mejor once / ocho ideal"
+        ]
+      ],
+      "titulo": "Qué incluye"
+    },
+    {
+      "tipo": "texto",
+      "texto": "Ayuntamiento de Albatera y Ayuntamiento de Granja de Rocamora.",
+      "titulo": "Colaboran"
+    },
+    {
+      "tipo": "contacto",
+      "titulo": "¿Dudas o inscripciones?"
+    },
+    {
+      "tipo": "opinion",
+      "titulo": "Déjanos tu opinión",
+      "etiqueta": "Cuéntanos qué te ha parecido"
+    }
+  ],
+  "inicio_bloques": [
+    {
+      "tipo": "mapa_sedes",
+      "titulo": "2 sedes: Granja de Rocamora y Albatera",
+      "etiqueta": "Vega Baja · Alicante"
+    }
+  ]
+}

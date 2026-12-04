@@ -14,8 +14,9 @@ ningún torneo escrito en el código: enseña lo que diga el proyecto.
 Lo «vivo» (equipos inscritos, ligas, calendario, resultados, clasificaciones,
 La Porra, avisos) no va en el archivo: se gestiona en el panel como siempre.
 
-En la carpeta `proyectos/` está el del IV Torneo Navideño (`iv-torneo-navideno.json`)
-como ejemplo completo, y `ejemplo-minimo.json` con lo mínimo para empezar.
+En la carpeta `proyectos/` están los de verdad: `iv-torneo-navideno.json` (varias sedes y días, con niveles)
+y `marbel-cup-cartagena.json` (una sede, un día, sin niveles). Para uno nuevo, se copia el que más se parezca
+y se cambia.
 
 ---
 

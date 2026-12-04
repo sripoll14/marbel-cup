@@ -1,0 +1,175 @@
+{
+  "formato": "marbel-cup-torneo",
+  "version": 1,
+  "horas": {
+    "desde": "09:00",
+    "hasta": "21:00"
+  },
+  "sedes": [
+    "Bigastro"
+  ],
+  "fechas": "27-28 mar · Semana Santa",
+  "inicio": "2027-03-27T08:00:00.000Z",
+  "nombre": "Molino Cup 2027",
+  "portada": {
+    "lema": "Semana Santa en Bigastro: dos días de fútbol, con un mínimo de 4 partidos garantizados por equipo.",
+    "datos": [
+      [
+        "Fechas",
+        "27 y 28 de marzo"
+      ],
+      [
+        "Dónde",
+        "Bigastro"
+      ],
+      [
+        "Sábado 27",
+        "Alevín 1º y 2º año"
+      ],
+      [
+        "Domingo 28",
+        "Benjamín 1º y 2º año"
+      ]
+    ],
+    "donde": "Bigastro",
+    "etiqueta": "Fútbol base · Alevín y Benjamín",
+    "inscripcion": "Inscripciones por WhatsApp al 689 355 868",
+    "titulo_info": [
+      "Molino",
+      "Cup"
+    ]
+  },
+  "jornadas": [
+    "2027-03-27",
+    "2027-03-28"
+  ],
+  "info_bloques": [
+    {
+      "dias": [
+        {
+          "dia": "2027-03-27",
+          "sedes": [
+            [
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Alevín 1º año"
+              },
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Alevín 2º año"
+              }
+            ]
+          ]
+        },
+        {
+          "dia": "2027-03-28",
+          "sedes": [
+            [
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Benjamín 1º año"
+              },
+              {
+                "franja": "todo",
+                "niveles": [],
+                "categoria": "Benjamín 2º año"
+              }
+            ]
+          ]
+        }
+      ],
+      "tipo": "horario",
+      "titulo": "Qué se juega y cuándo"
+    },
+    {
+      "tipo": "sedes",
+      "titulo": "La sede"
+    },
+    {
+      "tipo": "lista_iconos",
+      "items": [
+        [
+          "agua",
+          "Fruta y agua todo el torneo"
+        ],
+        [
+          "silbato",
+          "Árbitros federados"
+        ],
+        [
+          "seguro",
+          "Seguro de lesiones"
+        ],
+        [
+          "micro",
+          "Entrevistas en directo"
+        ],
+        [
+          "camara",
+          "Servicio de fotografía"
+        ],
+        [
+          "calendario",
+          "Mínimo 4 partidos garantizados"
+        ],
+        [
+          "medalla",
+          "Trofeos individuales"
+        ],
+        [
+          "estrella",
+          "Mejor ocho ideal"
+        ],
+        [
+          "trofeo",
+          "Diplomas para el resto de equipos"
+        ]
+      ],
+      "titulo": "Qué incluye"
+    },
+    {
+      "tipo": "texto",
+      "texto": "Organiza: Bigastro CF.\n\nColaboran: Ayuntamiento de Bigastro (Concejalía de Deportes) y Marbel Eventos.",
+      "titulo": "Organización"
+    },
+    {
+      "tipo": "contacto",
+      "titulo": "¿Dudas o inscripciones?"
+    },
+    {
+      "tipo": "opinion",
+      "titulo": "Déjanos tu opinión",
+      "etiqueta": "Cuéntanos qué te ha parecido"
+    }
+  ],
+  "inicio_bloques": [
+    {
+      "tipo": "niveles",
+      "listas": [
+        {
+          "items": [
+            "Alevín 1º año",
+            "Alevín 2º año"
+          ],
+          "titulo": "Sábado 27 · todo el día"
+        },
+        {
+          "items": [
+            "Benjamín 1º año",
+            "Benjamín 2º año"
+          ],
+          "titulo": "Domingo 28 · todo el día"
+        }
+      ],
+      "titulo": "Categorías"
+    },
+    {
+      "tipo": "sedes",
+      "titulo": "Dónde se juega"
+    }
+  ],
+  "inscripcion_url": "https://wa.me/34689355868"
+}
