@@ -394,6 +394,7 @@ class RejillaDia extends StatelessWidget {
       final activo = nivel == 'todos' || b.niveles.any((n) => n.id == nivel);
       final c1 = b.niveles.first.color;
       final c2 = b.niveles.length > 1 ? b.niveles[1].color : c1;
+      final soloCategoria = b.niveles.first.id == 'categoria';
       return AnimatedOpacity(
         duration: const Duration(milliseconds: 250),
         opacity: activo ? 1 : .15,
@@ -409,7 +410,16 @@ class RejillaDia extends StatelessWidget {
               stops: const [0, .5, .5, 1],
             ),
           ),
-          child: Column(
+          // Torneo sin niveles: solo la categoría, centrada y más grande
+          child: soloCategoria
+              ? Center(
+                  child: Text(b.categoria,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: ancho ? 18 : 14, color: b.niveles.first.texto)),
+                )
+              : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

@@ -211,8 +211,7 @@
       "tipo": "imagen",
       "etiqueta": "Campo Municipal Santa Ana",
       "titulo": "Mapa del recinto",
-      "url": "assets/images/torneos/cartagena-mapa-recinto.jpg",
-      "pie": "Punto rojo: zona de organización · Punto amarillo: registro de entrada"
+      "url": "assets/images/torneos/cartagena-mapa-recinto.jpg"
     },
     {
       "tipo": "texto",
