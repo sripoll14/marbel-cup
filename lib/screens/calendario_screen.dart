@@ -400,6 +400,7 @@ class RejillaDia extends StatelessWidget {
         opacity: activo ? 1 : .15,
         child: Container(
           height: h,
+          width: double.infinity, // ocupa toda la casilla de su sede
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -420,17 +421,19 @@ class RejillaDia extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: ancho ? 18 : 14, color: b.niveles.first.texto)),
                 )
               : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 b.franja == Franja.todoElDia ? '${b.categoria} · todo el día' : b.categoria,
+                textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontWeight: FontWeight.w800, fontSize: ancho ? 15 : 12, color: b.niveles.first.texto),
               ),
               Text(b.nivelesTexto,
+                  textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: ancho ? 12 : 10, color: b.niveles.first.texto)),
@@ -442,6 +445,7 @@ class RejillaDia extends StatelessWidget {
 
     Widget vacio(double h) => Container(
           height: h,
+          width: double.infinity,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
