@@ -28,6 +28,17 @@ Tu `env.json` y la carpeta oculta `.git` no se tocan, porque no van en el zip. P
 10. Y con `supabase/12_fase_final_a_mano.sql` (fase final con los equipos elegidos a mano).
 11. Y con `supabase/13_desempates_a_mano.sql` (empates a puntos y equipos de la fase final, a mano según el reglamento).
 12. Y con `supabase/14_varios_torneos.sql` (varios torneos a la vez, cada uno con su proyecto · actualización 1).
+13. Y con `supabase/15_sin_nombres.sql` (fuera los nombres de jugadores).
+14. Y con `supabase/16_equipos_por_torneo.sql` (cada torneo con sus equipos).
+15. Y con `supabase/17_equipos_del_club.sql` (varios equipos de un club: B, C…).
+16. Y con `supabase/18_equipos_nombre_libre.sql` (equipos de un club con cualquier texto: B, Azul…).
+17. Y con `supabase/19_porra_por_grupos.sql` (La Porra con grupos A y B).
+18. Y con `supabase/20_fase_consolacion.sql` (fase de consolación). Este, **solo**, en una ejecución aparte.
+19. Y con `supabase/21_minuto_en_directo.sql` (minuto en directo de los partidos).
+
+Los números van en orden: cada uno se ejecuta una vez, después del anterior. Los de
+`supabase/datos/` no son de la estructura, sino arreglos de datos de un torneo
+concreto que ya se ejecutaron (ver `supabase/datos/LEEME.md`).
 
 Esto añade:
 
