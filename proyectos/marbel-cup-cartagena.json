@@ -12,6 +12,7 @@
     "desde": "09:00",
     "hasta": "21:00"
   },
+  "duracion_partido": 25,
   "sedes": [
     {
       "nombre": "Cartagena",

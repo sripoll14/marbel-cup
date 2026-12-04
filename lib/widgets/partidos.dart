@@ -8,7 +8,10 @@ import 'comunes.dart';
 
 /// Texto y colores del estado de un partido.
 (String, Color, Color) estadoPartido(Partido p) {
-  if (p.estado == Estado.enJuego) return ('En juego', MarbelColors.enJuego, MarbelColors.blanco);
+  if (p.estado == Estado.enJuego) {
+    final m = datos.minutoDe(p);
+    return (m.isEmpty ? 'En juego' : 'En juego · $m', MarbelColors.enJuego, MarbelColors.blanco);
+  }
   if (p.estado == Estado.finalizado) {
     return ('Final', const Color(0xFF1E2672), MarbelColors.texto2);
   }
@@ -111,7 +114,7 @@ class TarjetaPartido extends StatelessWidget {
                         style: MarbelText.titular(20, color: MarbelColors.apagado)
                             .copyWith(fontStyle: FontStyle.normal)),
                     if (p.estado == Estado.enJuego)
-                      Text(p.minutoTexto,
+                      Text(datos.minutoDe(p),
                           style: const TextStyle(
                               color: MarbelColors.enJuego, fontWeight: FontWeight.w800, fontSize: 12)),
                   ],

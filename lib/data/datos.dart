@@ -119,7 +119,8 @@ class Datos extends ChangeNotifier {
       recargar().then((_) => _reconectar(), onError: (Object e) => _marcarSinConexion());
     });
     // Cada 30 s se repinta: minutos de juego, retrasos y cuenta atrás.
-    _reloj = Timer.periodic(const Duration(seconds: 30), (_) => notifyListeners());
+    // Cada 15 s: cuentas atrás, «retraso» y el minuto de los partidos en juego
+    _reloj = Timer.periodic(const Duration(seconds: 15), (_) => notifyListeners());
     cargando = false;
     notifyListeners();
   }
@@ -495,6 +496,16 @@ class Datos extends ChangeNotifier {
   /// Liga donde se juega la fase final (la propia, o la del grupo que tiene
   /// la fase final conjunta).
   String ligaFaseFinal(String ligaId) => liga(ligaId)?.finalEn ?? ligaId;
+
+  /// Minutos que dura un partido de esa liga (`duracion_partido` en el proyecto del torneo).
+  int? duracionPartido(String ligaId) {
+    final l = liga(ligaId);
+    if (l == null) return null;
+    return torneos.where((t) => t.id == l.torneoId).firstOrNull?.proyecto?.duracionPartido;
+  }
+
+  /// Minuto en directo de un partido en juego: «12'», «25'+»…
+  String minutoDe(Partido p) => p.minutoTexto(duracion: duracionPartido(p.ligaId));
 
   /// ¿Esta liga tiene la fase final conjunta de varios grupos?
   bool tieneFaseConjunta(String ligaId) => ligas.any((l) => l.finalEn == ligaId);

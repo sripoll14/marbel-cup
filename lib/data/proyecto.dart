@@ -43,6 +43,12 @@ class Proyecto {
           if (s is Map) Map<String, dynamic>.from(s),
       ];
 
+  /// Minutos que dura cada partido (para el minuto en directo: «25'+» al pasarse).
+  int? get duracionPartido {
+    final v = json['duracion_partido'];
+    return v is num && v > 0 ? v.toInt() : null;
+  }
+
   /// Torneo sin niveles (iniciación, medio…): no salen y cada categoría va de un color.
   bool get sinNiveles => json['sin_niveles'] == true;
 

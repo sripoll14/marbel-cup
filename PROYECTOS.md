@@ -63,6 +63,7 @@ Si el archivo tiene un error, el panel lo dice al subirlo y no cambia nada.
 | `horas` | De qué hora a qué hora se juega cada día (por defecto, de 9:00 a 21:00). |
 | `sedes` | Sedes en orden, por su nombre. Si una no existe, se crea al subir el proyecto. Para darle todos sus datos: `{"nombre": "Cartagena", "nombre_oficial": "Campo EF Santa Ana", "maps_url": "https://maps.app.goo.gl/...", "servicios": ["Cantina", "Aparcamiento"], "foto_url": "https://..."}` |
 | `equipos` | Normalmente no se pone: en «Equipos» salen los clubes inscritos en este torneo (apuntados en el panel, con liga o sin ella). `"todos"` = salen todos los clubes de la web. |
+| `duracion_partido` | Minutos de cada partido (opcional). Con él, el minuto en directo se queda en «25'+» al pasarse. |
 | `sin_niveles` | `true` = torneo sin niveles (iniciación, medio…): no salen los filtros de nivel y cada categoría va de su color. |
 | `colores_categorias` | Con `sin_niveles`, el color de cada categoría: `{"Benjamín 1º año": "#2EE6F2", "Benjamín 2º año": "#FFA62B"}`. |
 

@@ -258,6 +258,7 @@ class Partido {
         golesVisitante = _i(m['goles_visitante']),
         penaltisLocal = _i(m['penaltis_local']),
         penaltisVisitante = _i(m['penaltis_visitante']),
+        inicioReal = _t(m['inicio_real']),
         actualizado = _t(m['actualizado']);
 
   final String id;
@@ -275,6 +276,9 @@ class Partido {
   final int? golesVisitante;
   final int? penaltisLocal;
   final int? penaltisVisitante;
+
+  /// Cuándo se marcó «En juego» de verdad (para el minuto en directo).
+  final DateTime? inicioReal;
   final DateTime? actualizado;
 
   DateTime get horaReal => hora.add(Duration(minutes: retrasoMin));
@@ -299,9 +303,15 @@ class Partido {
   }
 
   /// Minuto aproximado de juego (para "En directo").
-  String get minutoTexto {
-    final m = DateTime.now().difference(horaReal).inMinutes;
-    if (m < 0) return '';
+  /// Minuto de juego (a tiempo corrido) contando desde que se marcó «En juego».
+  /// El primer minuto es el 1'. Con [duracion], al pasarla sale «25'+».
+  String minutoTexto({int? duracion}) {
+    if (estado != Estado.enJuego) return '';
+    final desde = inicioReal ?? horaReal;
+    final s = DateTime.now().difference(desde).inSeconds;
+    if (s < 0) return "1'";
+    final m = s ~/ 60 + 1;
+    if (duracion != null && duracion > 0 && m > duracion) return "$duracion'+";
     return "$m'";
   }
 }

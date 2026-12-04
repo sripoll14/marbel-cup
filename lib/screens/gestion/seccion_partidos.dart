@@ -104,7 +104,7 @@ class _AvisoRetraso extends StatelessWidget {
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 8, children: [
           BotonCian('Ya ha empezado', onTap: () {
-            cola.partido(p.id, {'estado': 'en_juego', 'retraso_min': p.minutosDeRetraso});
+            cola.partido(p.id, {'estado': 'en_juego', 'retraso_min': p.minutosDeRetraso, 'inicio_real': _ahora()});
             avisar(context, 'Marcado en juego');
           }),
           BotonContorno('Avisar a seguidores', onTap: () => ejecutar(context, () async {
@@ -159,7 +159,10 @@ class _EditorPartido extends StatelessWidget {
         _BotonRedondo(Icons.add_rounded, () {
           final cambios = <String, dynamic>{campo: (goles ?? 0) + 1};
           // Si nadie lo ha marcado aún, el primer gol pone el partido "en juego".
-          if (p.estado == Estado.programado) cambios['estado'] = 'en_juego';
+          if (p.estado == Estado.programado) {
+            cambios['estado'] = 'en_juego';
+            cambios['inicio_real'] = _ahora();
+          }
           if (!p.tieneMarcador) cambios[campo == 'goles_local' ? 'goles_visitante' : 'goles_local'] = 0;
           _cambiar(context, cambios);
         }, color: MarbelColors.cian),
@@ -216,6 +219,9 @@ class _EditorPartido extends StatelessWidget {
               onSelectionChanged: (s) {
                 final e = s.first;
                 final cambios = <String, dynamic>{'estado': estadoSql(e)};
+                // Al pasar a «En juego» se guarda la hora de verdad (para el minuto en directo)
+                if (e == Estado.enJuego && p.estado != Estado.enJuego) cambios['inicio_real'] = _ahora();
+                if (e == Estado.programado) cambios['inicio_real'] = null;
                 if (e != Estado.programado && !p.tieneMarcador) {
                   cambios['goles_local'] = 0;
                   cambios['goles_visitante'] = 0;
@@ -329,7 +335,10 @@ class _EditorPartido extends StatelessWidget {
     final actual = equipo == p.localId ? (p.golesLocal ?? 0) : (p.golesVisitante ?? 0);
     final cambios = <String, dynamic>{campo: actual + 1};
     if (!p.tieneMarcador) cambios[campo == 'goles_local' ? 'goles_visitante' : 'goles_local'] = 0;
-    if (p.estado == Estado.programado) cambios['estado'] = 'en_juego';
+    if (p.estado == Estado.programado) {
+            cambios['estado'] = 'en_juego';
+            cambios['inicio_real'] = _ahora();
+          }
     await cola.partido(p.id, cambios);
     if (context.mounted) avisar(context, 'Gol añadido');
   }
@@ -659,3 +668,7 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
     await datos.recargar();
   }, ok: 'Partido creado');
 }
+
+/// Ahora, en el formato que guarda la base de datos. Se manda desde el móvil de
+/// la mesa para que el minuto sea el bueno aunque el cambio se envíe más tarde (sin cobertura).
+String _ahora() => DateTime.now().toUtc().toIso8601String();
