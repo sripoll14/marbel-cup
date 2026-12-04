@@ -303,6 +303,14 @@ class Partido {
   }
 
   /// Minuto aproximado de juego (para "En directo").
+  /// Minuto en el que va el partido ahora (1, 2… hasta 120), para apuntar un gol.
+  /// Nada si no está en juego.
+  int? get minutoAhora {
+    if (estado != Estado.enJuego) return null;
+    final s = DateTime.now().difference(inicioReal ?? horaReal).inSeconds;
+    return (s < 0 ? 1 : s ~/ 60 + 1).clamp(1, 120);
+  }
+
   /// Minuto de juego (a tiempo corrido) contando desde que se marcó «En juego».
   /// El primer minuto es el 1'. Con [duracion], al pasarla sale «25'+».
   String minutoTexto({int? duracion}) {

@@ -148,23 +148,38 @@ class _EditorPartido extends StatelessWidget {
         Escudo(e, tamano: 34),
         const SizedBox(width: 10),
         Expanded(child: Text(e?.nombre ?? 'Por decidir', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-        _BotonRedondo(Icons.remove_rounded, () {
+        // − quita el último gol apuntado de ese equipo (y su ⚽)
+        _BotonRedondo(Icons.remove_rounded, () async {
           final g = (goles ?? 0) - 1;
-          if (g >= 0) _cambiar(context, {campo: g});
+          if (g < 0) return;
+          final suyos = golesPartido.where((x) => x.equipoId == equipoId).toList()
+            ..sort((a, b) => (b.minuto ?? -1).compareTo(a.minuto ?? -1));
+          if (suyos.isNotEmpty) await cola.borrarGol(suyos.first.id);
+          if (context.mounted) _cambiar(context, {campo: g});
         }),
         SizedBox(
           width: 52,
           child: Text('${goles ?? 0}', textAlign: TextAlign.center, style: MarbelText.titular(36).copyWith(fontStyle: FontStyle.normal)),
         ),
-        _BotonRedondo(Icons.add_rounded, () {
+        // + suma el gol y lo apunta (⚽) con el minuto en el que va el partido
+        _BotonRedondo(Icons.add_rounded, () async {
+          final empieza = p.estado == Estado.programado;
           final cambios = <String, dynamic>{campo: (goles ?? 0) + 1};
           // Si nadie lo ha marcado aún, el primer gol pone el partido "en juego".
-          if (p.estado == Estado.programado) {
+          if (empieza) {
             cambios['estado'] = 'en_juego';
             cambios['inicio_real'] = _ahora();
           }
           if (!p.tieneMarcador) cambios[campo == 'goles_local' ? 'goles_visitante' : 'goles_local'] = 0;
-          _cambiar(context, cambios);
+          if (equipoId != null) {
+            await cola.nuevoGol({
+              'id': nuevoId(),
+              'partido_id': p.id,
+              'equipo_id': equipoId,
+              'minuto': empieza ? 1 : p.minutoAhora, // terminado: sin minuto
+            });
+          }
+          if (context.mounted) _cambiar(context, cambios);
         }, color: MarbelColors.cian),
       ]);
     }
@@ -272,11 +287,11 @@ class _EditorPartido extends StatelessWidget {
             ),
         ]),
         const SizedBox(height: 14),
-        // Goles apuntados uno a uno (equipo y minuto; nunca el nombre del jugador)
+        // Goles apuntados con + (equipo y minuto; nunca el nombre del jugador). La ✕ lo quita y resta 1.
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           for (final g in golesPartido)
             InputChip(
-              label: Text('⚽ ${datos.equipo(g.equipoId)?.iniciales ?? ''}${g.minuto == null ? '' : " ${g.minuto}'"}'),
+              label: Text('⚽ ${datos.equipo(g.equipoId)?.iniciales ?? ''}${g.minuto == null ? '' : ' ${datos.minutoGol(g)}'}'),
               onDeleted: () async {
                 final campo = g.equipoId == p.localId ? 'goles_local' : 'goles_visitante';
                 final actual = g.equipoId == p.localId ? (p.golesLocal ?? 0) : (p.golesVisitante ?? 0);
@@ -284,63 +299,9 @@ class _EditorPartido extends StatelessWidget {
                 if (actual > 0) await cola.partido(p.id, {campo: actual - 1});
               },
             ),
-          if (p.localId != null && p.visitanteId != null)
-            TextButton.icon(
-              onPressed: () => _anadirGol(context),
-              icon: const Icon(Icons.sports_soccer_rounded, size: 18),
-              label: const Text('Gol con minuto'),
-            ),
         ]),
       ]),
     );
-  }
-
-  Future<void> _anadirGol(BuildContext context) async {
-    String? equipo = p.localId;
-    final minuto = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, set) => AlertDialog(
-          backgroundColor: MarbelColors.tarjeta,
-          title: const Text('Gol con minuto'),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Desplegable<String>(
-              etiqueta: 'Equipo',
-              valor: equipo,
-              opciones: [(p.localId!, datos.nombreEquipo(p.localId)), (p.visitanteId!, datos.nombreEquipo(p.visitanteId))],
-              onCambio: (v) => set(() => equipo = v),
-            ),
-            const SizedBox(height: 12),
-            TextField(controller: minuto, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Minuto (opcional)')),
-            const SizedBox(height: 10),
-            const Text('Sin nombres de jugadores: solo el equipo. Suma 1 al marcador de ese equipo.',
-                style: TextStyle(color: MarbelColors.apagado, fontSize: 12)),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('AÑADIR')),
-          ],
-        ),
-      ),
-    );
-    if (ok != true || equipo == null || !context.mounted) return;
-    await cola.nuevoGol({
-      'id': nuevoId(),
-      'partido_id': p.id,
-      'equipo_id': equipo,
-      'minuto': int.tryParse(minuto.text.trim()),
-    });
-    final campo = equipo == p.localId ? 'goles_local' : 'goles_visitante';
-    final actual = equipo == p.localId ? (p.golesLocal ?? 0) : (p.golesVisitante ?? 0);
-    final cambios = <String, dynamic>{campo: actual + 1};
-    if (!p.tieneMarcador) cambios[campo == 'goles_local' ? 'goles_visitante' : 'goles_local'] = 0;
-    if (p.estado == Estado.programado) {
-            cambios['estado'] = 'en_juego';
-            cambios['inicio_real'] = _ahora();
-          }
-    await cola.partido(p.id, cambios);
-    if (context.mounted) avisar(context, 'Gol añadido');
   }
 
   Future<void> _borrar(BuildContext context) async {

@@ -667,7 +667,7 @@ Future<void> abrirPartido(BuildContext context, String partidoId) {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Text(
-                    '⚽ ${datos.nombreEquipo(g.equipoId)}${g.minuto == null ? '' : " · minuto ${g.minuto}"}',
+                    '⚽ ${datos.nombreEquipo(g.equipoId)}${g.minuto == null ? '' : " · minuto ${datos.minutoGol(g)}"}',
                     style: const TextStyle(color: MarbelColors.texto2),
                   ),
                 ),

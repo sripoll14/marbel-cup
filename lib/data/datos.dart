@@ -504,6 +504,15 @@ class Datos extends ChangeNotifier {
     return torneos.where((t) => t.id == l.torneoId).firstOrNull?.proyecto?.duracionPartido;
   }
 
+  /// Minuto de un gol como se enseña: «12'» o, pasada la duración, «25+2'».
+  String minutoGol(Gol g) {
+    final m = g.minuto;
+    if (m == null) return '';
+    final p = todosPartidos.where((x) => x.id == g.partidoId).firstOrNull;
+    final d = p == null ? null : duracionPartido(p.ligaId);
+    return d != null && m > d ? "$d+${m - d}'" : "$m'";
+  }
+
   /// Minuto en directo de un partido en juego: «12'», «25'+»…
   String minutoDe(Partido p) => p.minutoTexto(duracion: duracionPartido(p.ligaId));
 
