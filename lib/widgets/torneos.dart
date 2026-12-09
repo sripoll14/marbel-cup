@@ -34,6 +34,12 @@ const apartadosTorneo = [
   ('avisos', 'Avisos'),
 ];
 
+/// Pestañas del torneo. Los días de partido, la primera es «En directo» y
+/// Información pasa a la segunda (.../info).
+List<(String, String)> pestanasTorneo({required bool directo}) => directo
+    ? [('', 'En directo'), ('info', 'Información'), ...apartadosTorneo.skip(1)]
+    : apartadosTorneo;
+
 /// "/torneos/<id>/calendario" del torneo [id] (o del que se está viendo).
 String rutaTorneo([String apartado = '', String? id]) {
   final t = id ?? datos.torneo?.id;

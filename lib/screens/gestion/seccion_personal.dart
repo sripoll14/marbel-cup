@@ -140,15 +140,15 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
                 ]),
                 if (p.tiene(Rol.mesa))
                   SizedBox(
-                    width: 220,
+                    width: 300,
                     child: Desplegable<String>(
-                      etiqueta: 'Sede',
+                      etiqueta: 'Sede (${datos.torneo?.nombre ?? 'torneo'})',
                       valor: p.sedeId,
-                      // Sedes de los torneos en curso (y la que ya tenga, aunque sea de otro)
+                      // Solo las sedes del torneo elegido arriba (y la que ya tenga, aunque sea de otro)
                       opciones: [
-                        for (final s in datos.sedesEnCurso) (s.id, _conTorneo(s)),
-                        if (p.sedeId != null && !datos.sedesEnCurso.any((s) => s.id == p.sedeId))
-                          (p.sedeId!, datos.sede(p.sedeId)?.nombre ?? 'Otra sede'),
+                        for (final s in datos.sedesTorneo) (s.id, s.nombre),
+                        if (p.sedeId != null && !datos.sedesTorneo.any((s) => s.id == p.sedeId))
+                          (p.sedeId!, '${datos.sede(p.sedeId)?.nombre ?? 'Otra sede'} (de otro torneo)'),
                       ],
                       onCambio: (v) => _cambiar(p, {'sede_id': v}),
                     ),
@@ -161,12 +161,4 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
       }(),
     ]);
   }
-}
-
-/// «Albatera» o, si hay varios torneos en curso, «Albatera (IV Torneo Navideño)».
-String _conTorneo(Sede s) {
-  final enCurso = datos.torneos.where((t) => t.activo).toList();
-  if (enCurso.length < 2) return s.nombre;
-  final de = [for (final t in enCurso) if (datos.sedesDe(t).any((x) => x.id == s.id)) t.nombre];
-  return de.isEmpty ? s.nombre : '${s.nombre} (${de.join(', ')})';
 }

@@ -9,6 +9,7 @@ import '../widgets/marco_app.dart';
 import '../widgets/torneos.dart';
 import 'avisos_screen.dart';
 import 'calendario_screen.dart';
+import 'directo_screen.dart';
 import 'equipos_screen.dart';
 import 'estadisticas_screen.dart';
 import 'porra_screen.dart';
@@ -91,7 +92,11 @@ class TorneoPagina extends StatelessWidget {
       if (t.anterior) {
         return DentroDeTorneo(child: KeyedSubtree(key: ValueKey('resumen/$id'), child: const ResumenTorneo()));
       }
+      // Días de partido: se abre en «En directo»; la información, en .../info
+      final directo = hayDirecto();
       final cuerpo = switch (apartado) {
+        'info' => const TorneoScreen(),
+        '' when directo => const EnDirectoScreen(),
         'calendario' => const CalendarioScreen(),
         'equipos' => const EquiposScreen(),
         'estadisticas' => const EstadisticasScreen(),
@@ -101,7 +106,7 @@ class TorneoPagina extends StatelessWidget {
       };
       return DentroDeTorneo(
         child: Column(children: [
-          _CabeceraTorneo(apartado: apartado),
+          _CabeceraTorneo(apartado: apartado, directo: directo),
           Expanded(child: KeyedSubtree(key: ValueKey('$id/$apartado'), child: cuerpo)),
         ]),
       );
@@ -110,8 +115,9 @@ class TorneoPagina extends StatelessWidget {
 }
 
 class _CabeceraTorneo extends StatelessWidget {
-  const _CabeceraTorneo({required this.apartado});
+  const _CabeceraTorneo({required this.apartado, required this.directo});
   final String apartado;
+  final bool directo;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +126,13 @@ class _CabeceraTorneo extends StatelessWidget {
     final pestanas = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(children: [
-        for (final (ruta, nombre) in apartadosTorneo)
+        for (final (ruta, nombre) in pestanasTorneo(directo: directo))
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: _Pestana(
               nombre,
-              elegida: ruta == apartado || (ruta.isEmpty && !apartadosTorneo.any((a) => a.$1 == apartado)),
+              elegida: ruta == apartado ||
+                  (ruta.isEmpty && !pestanasTorneo(directo: directo).any((a) => a.$1 == apartado)),
               onTap: () => context.go(rutaTorneo(ruta, t.id)),
             ),
           ),

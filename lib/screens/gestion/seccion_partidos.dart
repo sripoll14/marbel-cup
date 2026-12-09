@@ -20,6 +20,7 @@ class SeccionPartidos extends StatefulWidget {
 class _SeccionPartidosState extends State<SeccionPartidos> {
   String? _sede; // null = todas (solo admin)
   int _dia = -1;
+  String _ver = 'pendientes'; // pendientes (próximos y en juego) · finalizados · todos
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +46,46 @@ class _SeccionPartidosState extends State<SeccionPartidos> {
       _dia = hoy >= 0 ? hoy : 0;
     }
     final dia = dias.isEmpty ? null : dias[_dia.clamp(0, dias.length - 1)];
-    final lista = base
+    final delDia = base
         .where((p) => (sedeId == null || p.sedeId == sedeId) && (dia == null || soloDia(p.hora) == dia))
         .toList();
-    final retrasados = lista.where((p) => p.retrasado).toList();
+    final retrasados = delDia.where((p) => p.retrasado).toList();
+    bool acabado(Partido p) => p.estado == Estado.finalizado;
+    final nPendientes = delDia.where((p) => !acabado(p)).length;
+    final nFinalizados = delDia.length - nPendientes;
+    // Los que están en juego, arriba; luego por hora
+    final lista = delDia
+        .where((p) => switch (_ver) {
+              'pendientes' => !acabado(p),
+              'finalizados' => acabado(p),
+              _ => true,
+            })
+        .toList()
+      ..sort((a, b) {
+        final ja = a.estado == Estado.enJuego ? 0 : 1, jb = b.estado == Estado.enJuego ? 0 : 1;
+        return ja != jb ? ja.compareTo(jb) : a.horaReal.compareTo(b.horaReal);
+      });
+
+    // «Todas las sedes»: un bloque por sede, cada una con su color
+    final sedes = datos.sedesTorneo;
+    final porSede = sedeId == null && !mesa;
+    Widget editor(Partido p) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _EditorPartido(p, admin: !mesa, conTorneo: variosTorneos),
+        );
+    final bloques = <Widget>[];
+    if (porSede) {
+      final ids = [for (final s in sedes) s.id, ...{for (final p in lista) p.sedeId}.where((id) => !sedes.any((s) => s.id == id))];
+      for (final id in ids) {
+        final suyos = lista.where((p) => p.sedeId == id).toList();
+        if (suyos.isEmpty) continue;
+        bloques.add(_CabeceraSede(id, total: suyos.length, ver: _ver));
+        bloques.addAll(suyos.map(editor));
+        bloques.add(const SizedBox(height: 12));
+      }
+    } else {
+      bloques.addAll(lista.map(editor));
+    }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -64,19 +101,34 @@ class _SeccionPartidosState extends State<SeccionPartidos> {
       if (!mesa)
         FilaChips(children: [
           ChipFiltro(texto: 'Todas las sedes', elegido: sedeId == null, onTap: () => setState(() => _sede = null)),
-          for (final s in datos.sedesTorneo) ChipFiltro(texto: s.corto, elegido: sedeId == s.id, onTap: () => setState(() => _sede = s.id)),
+          for (final s in datos.sedesTorneo)
+            ChipFiltro(texto: s.corto, punto: colorSede(s.id), elegido: sedeId == s.id, onTap: () => setState(() => _sede = s.id)),
         ]),
       const SizedBox(height: 10),
       FilaChips(children: [
         for (var i = 0; i < dias.length; i++)
           ChipFiltro(texto: diaCorto(dias[i]), elegido: _dia == i, onTap: () => setState(() => _dia = i)),
       ]),
+      const SizedBox(height: 10),
+      // Como «Solo personal» en Personal y permisos: para encontrar rápido el siguiente partido
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final (v, t) in [
+          ('pendientes', 'Por jugar · $nPendientes'),
+          ('finalizados', 'Finalizados · $nFinalizados'),
+          ('todos', 'Todos · ${delDia.length}'),
+        ])
+          ChoiceChip(label: Text(t), selected: _ver == v, onSelected: (_) => setState(() => _ver = v)),
+      ]),
       const SizedBox(height: 16),
       for (final p in retrasados) ...[_AvisoRetraso(p), const SizedBox(height: 12)],
-      if (lista.isEmpty)
+      if (delDia.isEmpty)
         const EstadoVacio('No hay partidos este día en esta sede. El calendario se genera en «Calendario y sedes».')
+      else if (lista.isEmpty)
+        EstadoVacio(_ver == 'pendientes'
+            ? '¡Ya están todos los partidos de este día finalizados!'
+            : 'Todavía no ha terminado ningún partido este día.')
       else
-        for (final p in lista) ...[_EditorPartido(p, admin: !mesa, conTorneo: variosTorneos), const SizedBox(height: 12)],
+        ...bloques,
     ]);
   }
 }
@@ -202,7 +254,8 @@ class _EditorPartido extends StatelessWidget {
             Fase.final_ => 'Final',
           }, style: const TextStyle(color: MarbelColors.apagado, fontWeight: FontWeight.w700)),
           if (datos.sede(p.sedeId) != null)
-            Text('· ${datos.sede(p.sedeId)!.nombre}', style: const TextStyle(color: MarbelColors.apagado)),
+            Text('· ${datos.sede(p.sedeId)!.nombre}${p.campo == null ? '' : ' · ${p.campo}'}',
+                style: TextStyle(color: colorSede(p.sedeId), fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 12),
         marcador(p.localId, p.golesLocal, 'goles_local'),
@@ -633,3 +686,47 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
 /// Ahora, en el formato que guarda la base de datos. Se manda desde el móvil de
 /// la mesa para que el minuto sea el bueno aunque el cambio se envíe más tarde (sin cobertura).
 String _ahora() => DateTime.now().toUtc().toIso8601String();
+
+/// Color de cada sede del torneo (en el orden en que salen), para distinguirlas de un vistazo.
+const _coloresSede = [Color(0xFF2EE6F0), Color(0xFFFF8A3D), Color(0xFFFFD23F), Color(0xFF7CE36B), Color(0xFFFF6FB5), Color(0xFFB18CFF)];
+
+Color colorSede(String? id) {
+  final i = datos.sedesTorneo.indexWhere((s) => s.id == id);
+  return i < 0 ? MarbelColors.apagado : _coloresSede[i % _coloresSede.length];
+}
+
+/// Franja con el nombre de la sede encima de sus partidos.
+class _CabeceraSede extends StatelessWidget {
+  const _CabeceraSede(this.sedeId, {required this.total, required this.ver});
+  final String? sedeId;
+  final int total;
+  final String ver;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = colorSede(sedeId);
+    final cuantos = switch (ver) {
+      'pendientes' => '$total por jugar',
+      'finalizados' => '$total finalizados',
+      _ => '$total partidos',
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12, top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(left: BorderSide(color: color, width: 6)),
+      ),
+      child: Row(children: [
+        Icon(Icons.location_on_rounded, color: color, size: 22),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text((datos.sede(sedeId)?.nombre ?? 'Sin sede').toUpperCase(),
+              style: MarbelText.titular(24, color: color).copyWith(fontStyle: FontStyle.normal)),
+        ),
+        Text(cuantos, style: const TextStyle(fontWeight: FontWeight.w700, color: MarbelColors.texto2)),
+      ]),
+    );
+  }
+}
