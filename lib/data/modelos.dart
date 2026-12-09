@@ -96,6 +96,10 @@ class Sede {
         mapsUrl = _s(m['maps_url']),
         fotoUrl = _s(m['foto_url']),
         servicios = (m['servicios'] as List?)?.cast<String>() ?? const [],
+        campos = [
+          for (final c in (m['campos'] as List?) ?? const [])
+            if (c is String && c.trim().isNotEmpty) c.trim(),
+        ],
         lat = _d(m['lat']),
         lon = _d(m['lon']),
         raw = m;
@@ -106,6 +110,9 @@ class Sede {
   final String? mapsUrl;
   final String? fotoUrl;
   final List<String> servicios;
+
+  /// Sus campos, con su nombre («Campo A», «Campo 1»…). Vacío = sin definir.
+  final List<String> campos;
   final double? lat;
   final double? lon;
   final Map<String, dynamic> raw;

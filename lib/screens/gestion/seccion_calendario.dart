@@ -16,7 +16,8 @@ class SeccionCalendario extends StatelessWidget {
     String? sede = datos.sedesTorneo.firstOrNull?.id;
     var inicio = datos.torneo?.inicio.toLocal() ?? DateTime.now();
     final minutos = TextEditingController(text: '30');
-    final campos = TextEditingController(text: '2');
+    int camposDe(String? id) => (datos.sede(id)?.campos.length ?? 0) > 0 ? datos.sede(id)!.campos.length : 2;
+    final campos = TextEditingController(text: '${camposDe(sede)}');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
@@ -30,7 +31,10 @@ class SeccionCalendario extends StatelessWidget {
                 etiqueta: 'Sede',
                 valor: sede,
                 opciones: [for (final s in datos.sedesTorneo) (s.id, s.nombre)],
-                onCambio: (v) => set(() => sede = v),
+                onCambio: (v) => set(() {
+                  sede = v;
+                  campos.text = '${camposDe(v)}';
+                }),
               ),
               const SizedBox(height: 12),
               const Text('Hora de las semifinales', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFFC8D0F5))),
@@ -103,7 +107,8 @@ class SeccionCalendario extends StatelessWidget {
       for (final s in datos.sedesTorneo) ...[
         Tarjeta(
           padding: const EdgeInsets.all(14),
-          child: Row(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
             const Icon(Icons.place_rounded, color: MarbelColors.cian),
             const SizedBox(width: 10),
             Expanded(
@@ -115,13 +120,73 @@ class SeccionCalendario extends StatelessWidget {
             Text('${datos.partidos.where((p) => p.sedeId == s.id).length} partidos',
                 style: const TextStyle(color: MarbelColors.texto2)),
           ]),
+          Padding(
+          padding: const EdgeInsets.fromLTRB(34, 8, 0, 0),
+          child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            const Text('Campos:', style: TextStyle(color: MarbelColors.apagado, fontWeight: FontWeight.w700)),
+            if (s.campos.isEmpty)
+              const Text('sin definir (Campo 1, 2, 3…)', style: TextStyle(color: MarbelColors.apagado))
+            else
+              for (final c in s.campos) Chip(label: Text(c), visualDensity: VisualDensity.compact),
+            TextButton.icon(
+              onPressed: () => _editarCampos(context, s),
+              icon: const Icon(Icons.edit_rounded, size: 16),
+              label: const Text('Cambiar'),
+            ),
+          ]),
+          ),
+          ]),
         ),
         const SizedBox(height: 8),
       ],
-      const Text('Las sedes de cada torneo son las de su proyecto («sedes» en el archivo). Para cambiarlas, «Actualizar proyecto» en Torneos. Sus datos (servicios, ubicación, fotos) se cambian en Supabase → Table Editor → sedes.',
+      const Text('Las sedes de cada torneo son las de su proyecto («sedes» en el archivo). Para cambiarlas, «Actualizar proyecto» en Torneos. Sus campos se cambian aquí; el resto de sus datos (servicios, ubicación, fotos), en Supabase → Table Editor → sedes.',
           style: TextStyle(color: MarbelColors.apagado, fontSize: 12)),
     ]);
   }
+}
+
+/// Los campos de una sede, con su nombre, uno por línea.
+Future<void> _editarCampos(BuildContext context, Sede s) async {
+  final texto = TextEditingController(text: s.campos.join('\n'));
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      backgroundColor: MarbelColors.tarjeta,
+      title: Text('Campos de ${s.nombre}'),
+      content: SizedBox(
+        width: 380,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Uno por línea, en orden. Por ejemplo:\nCampo A\nCampo B',
+              style: TextStyle(color: MarbelColors.texto2)),
+          const SizedBox(height: 10),
+          TextField(
+            controller: texto,
+            minLines: 3,
+            maxLines: 8,
+            decoration: const InputDecoration(border: OutlineInputBorder(), hintText: 'Campo 1\nCampo 2'),
+          ),
+          const SizedBox(height: 8),
+          const Text('Se usan al generar la liguilla y la fase final, y al elegir el campo de un partido. '
+              'Los partidos que ya existen no se cambian.',
+              style: TextStyle(color: MarbelColors.apagado, fontSize: 12)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('GUARDAR')),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final campos = <String>[];
+  for (final l in texto.text.split('\n')) {
+    final c = l.trim();
+    if (c.isNotEmpty && !campos.contains(c)) campos.add(c);
+  }
+  await ejecutar(context, () async {
+    await db.from('sedes').update({'campos': campos}).eq('id', s.id);
+    await datos.recargar();
+  }, ok: 'Campos guardados');
 }
 
 class _FilaLiga extends StatelessWidget {

@@ -6,6 +6,7 @@ import '../../data/modelos.dart';
 import '../../data/sesion.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/comunes.dart';
+import '../../widgets/filtros_partidos.dart';
 import '../../widgets/partidos.dart';
 import 'utiles.dart';
 
@@ -21,10 +22,12 @@ class _SeccionPartidosState extends State<SeccionPartidos> {
   String? _sede; // null = todas (solo admin)
   int _dia = -1;
   String _ver = 'pendientes'; // pendientes (próximos y en juego) · finalizados · todos
+  final _filtro = FiltroPartidos(); // nivel y categoría (la sede va aparte)
 
   @override
   Widget build(BuildContext context) {
     final mesa = sesion.perfil?.soloSuSede ?? false;
+    _filtro.repasar();
     final sedeFija = mesa ? sesion.perfil?.sedeId : null;
     if (mesa && sedeFija == null) {
       return const EstadoVacio('Tu cuenta de mesa no tiene sede asignada. Pide a administración que te la asigne.');
@@ -47,7 +50,8 @@ class _SeccionPartidosState extends State<SeccionPartidos> {
     }
     final dia = dias.isEmpty ? null : dias[_dia.clamp(0, dias.length - 1)];
     final delDia = base
-        .where((p) => (sedeId == null || p.sedeId == sedeId) && (dia == null || soloDia(p.hora) == dia))
+        .where((p) =>
+            (sedeId == null || p.sedeId == sedeId) && (dia == null || soloDia(p.hora) == dia) && _filtro.cumple(p))
         .toList();
     final retrasados = delDia.where((p) => p.retrasado).toList();
     bool acabado(Partido p) => p.estado == Estado.finalizado;
@@ -110,6 +114,8 @@ class _SeccionPartidosState extends State<SeccionPartidos> {
           ChipFiltro(texto: diaCorto(dias[i]), elegido: _dia == i, onTap: () => setState(() => _dia = i)),
       ]),
       const SizedBox(height: 10),
+      FiltrosPartidos(filtro: _filtro, conSedes: false, onCambio: () => setState(() {})),
+      const SizedBox(height: 10),
       // Como «Solo personal» en Personal y permisos: para encontrar rápido el siguiente partido
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final (v, t) in [
@@ -122,7 +128,7 @@ class _SeccionPartidosState extends State<SeccionPartidos> {
       const SizedBox(height: 16),
       for (final p in retrasados) ...[_AvisoRetraso(p), const SizedBox(height: 12)],
       if (delDia.isEmpty)
-        const EstadoVacio('No hay partidos este día en esta sede. El calendario se genera en «Calendario y sedes».')
+        const EstadoVacio('No hay partidos este día con estos filtros. El calendario se genera en «Calendario y sedes».')
       else if (lista.isEmpty)
         EstadoVacio(_ver == 'pendientes'
             ? '¡Ya están todos los partidos de este día finalizados!'
@@ -431,17 +437,35 @@ class _EditorPartido extends StatelessWidget {
     final h = await elegirFechaHora(context, p.hora);
     if (h == null || !context.mounted) return;
     String? sede = p.sedeId;
+    String? campo = p.campo;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
           backgroundColor: MarbelColors.tarjeta,
           title: Text('${diaCorto(h)} · ${hhmm(h)}'),
-          content: Desplegable<String>(
-            etiqueta: 'Sede',
-            valor: sede,
-            opciones: [for (final s in datos.sedesDePartido(p)) (s.id, s.nombre)],
-            onCambio: (v) => set(() => sede = v),
+          content: SizedBox(
+            width: 360,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Desplegable<String>(
+                etiqueta: 'Sede',
+                valor: sede,
+                opciones: [for (final s in datos.sedesDePartido(p)) (s.id, s.nombre)],
+                // Otra sede: su primer campo (cada sede tiene los suyos)
+                onCambio: (v) => set(() {
+                  sede = v;
+                  final cs = datos.camposDeSede(v);
+                  if (!cs.contains(campo)) campo = cs.firstOrNull;
+                }),
+              ),
+              const SizedBox(height: 12),
+              Desplegable<String>(
+                etiqueta: 'Campo',
+                valor: campo,
+                opciones: [for (final x in datos.camposDeSede(sede, actual: sede == p.sedeId ? campo : null)) (x, x)],
+                onCambio: (v) => set(() => campo = v),
+              ),
+            ]),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
@@ -451,7 +475,7 @@ class _EditorPartido extends StatelessWidget {
       ),
     );
     if (ok == true && context.mounted) {
-      await _cambiar(context, {'hora': h.toUtc().toIso8601String(), 'sede_id': sede});
+      await _cambiar(context, {'hora': h.toUtc().toIso8601String(), 'sede_id': sede, 'campo': campo});
     }
   }
 }
@@ -523,7 +547,7 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
   DateTime? hora = DateTime(base.year, base.month, base.day, 10);
   final sedesT = datos.sedesTorneo;
   String? sede = sedesT.any((s) => s.id == sedeId) ? sedeId : sedesT.firstOrNull?.id;
-  String? campo = 'Campo 1';
+  String? campo = datos.camposDeSede(sede).firstOrNull;
   String? error;
 
   final ok = await showDialog<bool>(
@@ -611,7 +635,11 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
                       etiqueta: 'Sede',
                       valor: sede,
                       opciones: [for (final s in sedesT) (s.id, s.nombre)],
-                      onCambio: (v) => set(() => sede = v),
+                      onCambio: (v) => set(() {
+                        sede = v;
+                        final cs = datos.camposDeSede(v);
+                        if (!cs.contains(campo)) campo = cs.firstOrNull;
+                      }),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -686,14 +714,6 @@ Future<void> nuevoPartido(BuildContext context, {DateTime? dia, String? sedeId})
 /// Ahora, en el formato que guarda la base de datos. Se manda desde el móvil de
 /// la mesa para que el minuto sea el bueno aunque el cambio se envíe más tarde (sin cobertura).
 String _ahora() => DateTime.now().toUtc().toIso8601String();
-
-/// Color de cada sede del torneo (en el orden en que salen), para distinguirlas de un vistazo.
-const _coloresSede = [Color(0xFF2EE6F0), Color(0xFFFF8A3D), Color(0xFFFFD23F), Color(0xFF7CE36B), Color(0xFFFF6FB5), Color(0xFFB18CFF)];
-
-Color colorSede(String? id) {
-  final i = datos.sedesTorneo.indexWhere((s) => s.id == id);
-  return i < 0 ? MarbelColors.apagado : _coloresSede[i % _coloresSede.length];
-}
 
 /// Franja con el nombre de la sede encima de sus partidos.
 class _CabeceraSede extends StatelessWidget {

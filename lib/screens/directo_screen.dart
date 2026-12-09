@@ -6,6 +6,7 @@ import '../data/modelos.dart';
 import '../theme/app_theme.dart';
 import '../widgets/comunes.dart';
 import '../widgets/competicion.dart';
+import '../widgets/filtros_partidos.dart';
 import '../widgets/partidos.dart';
 import '../widgets/torneos.dart';
 
@@ -29,6 +30,7 @@ class _EnDirectoScreenState extends State<EnDirectoScreen> {
   String? _liga;
   bool _todosSiguientes = false;
   bool _todosResultados = false;
+  final _filtro = FiltroPartidos();
 
   static const _max = 6;
 
@@ -37,7 +39,8 @@ class _EnDirectoScreenState extends State<EnDirectoScreen> {
     return ConDatos(builder: (context) {
       final ancho = esAncho(context);
       final hoy = soloDia(DateTime.now());
-      final todos = [...datos.partidos]..sort((a, b) => a.horaReal.compareTo(b.horaReal));
+      _filtro.repasar();
+      final todos = datos.partidos.where(_filtro.cumple).toList()..sort((a, b) => a.horaReal.compareTo(b.horaReal));
 
       final enJuego = todos.where((p) => p.estado == Estado.enJuego).toList();
       final siguientes = todos
@@ -85,14 +88,26 @@ class _EnDirectoScreenState extends State<EnDirectoScreen> {
 
       final ligas = datos.ligasActuales;
       _liga = datos.ligaDelTorneo(_liga ?? ligaInicial());
+      // Con una categoría o nivel elegidos, la clasificación es de esa categoría o nivel
+      final actual = _liga == null ? null : datos.liga(_liga!);
+      if (actual != null &&
+          ((_filtro.categoria != null && actual.categoriaId != _filtro.categoria) ||
+              (_filtro.nivel != null && actual.nivelId != _filtro.nivel))) {
+        final otra = ligas.where((l) =>
+            (_filtro.categoria == null || l.categoriaId == _filtro.categoria) &&
+            (_filtro.nivel == null || l.nivelId == _filtro.nivel)).firstOrNull;
+        if (otra != null) _liga = otra.id;
+      }
       final hueco = SizedBox(height: ancho ? 44 : 30);
 
       final contenido = <Widget>[
+        FiltrosPartidos(filtro: _filtro, onCambio: () => setState(() {})),
+        SizedBox(height: ancho ? 32 : 22),
         bloque(
           etiqueta: '● Ahora mismo',
           titulo: 'En juego',
           lista: enJuego,
-          vacio: 'Ahora mismo no hay ningún partido en juego.',
+          vacio: 'Ahora mismo no hay ningún partido en juego${_filtro.activo ? ' con estos filtros' : ''}.',
         ),
         hueco,
         bloque(

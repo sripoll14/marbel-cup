@@ -9,9 +9,16 @@ import '../../theme/app_theme.dart';
 typedef DatosLiguilla = ({List<Map<String, dynamic>> franjas, int minutos, bool repartir});
 
 class _SedeFranja {
-  _SedeFranja(this.sedeId);
+  // Tantos campos como tenga la sede (Panel → Calendario y sedes); si no tiene lista, 2
+  _SedeFranja(this.sedeId) : campos = (datos.sede(sedeId)?.campos.length ?? 0) > 0 ? datos.sede(sedeId)!.campos.length : 2;
   final String sedeId;
-  int campos = 2;
+  int campos;
+
+  /// Nombres de los campos que se usarán: los de la sede y, si se piden más, «Campo N».
+  String get nombres {
+    final propios = datos.sede(sedeId)?.campos ?? const <String>[];
+    return [for (var k = 1; k <= campos; k++) k <= propios.length ? propios[k - 1] : 'Campo $k'].join(', ');
+  }
 }
 
 /// Un día de juego: de qué hora a qué hora y en qué sedes (con cuántos campos cada una).
@@ -196,14 +203,19 @@ class _DialogoLiguillaState extends State<_DialogoLiguilla> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Row(children: [
-              Expanded(child: Text(datos.sede(s.sedeId)?.nombre ?? '', style: const TextStyle(color: MarbelColors.texto2))),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(datos.sede(s.sedeId)?.nombre ?? '', style: const TextStyle(color: MarbelColors.texto2)),
+                  Text(s.nombres, style: const TextStyle(color: MarbelColors.apagado, fontSize: 12)),
+                ]),
+              ),
               IconButton(
                 onPressed: s.campos > 1 ? () => setState(() => s.campos--) : null,
                 icon: const Icon(Icons.remove_circle_outline_rounded),
               ),
               Text('${s.campos} ${s.campos == 1 ? 'campo' : 'campos'}', style: const TextStyle(fontWeight: FontWeight.w700)),
               IconButton(
-                onPressed: s.campos < 6 ? () => setState(() => s.campos++) : null,
+                onPressed: s.campos < 8 ? () => setState(() => s.campos++) : null,
                 icon: const Icon(Icons.add_circle_outline_rounded),
               ),
             ]),
