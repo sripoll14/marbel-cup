@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import 'push_js_stub.dart' if (dart.library.js_interop) 'push_js_web.dart' as js;
 import 'datos.dart';
 import 'modelos.dart';
 
@@ -15,6 +16,9 @@ class Sesion extends ChangeNotifier {
 
   /// Se activa al abrir el enlace del email de "recuperar contraseña".
   bool modoNuevaPassword = false;
+
+  /// Si el enlace del email ya no vale (usado o caducado).
+  String? errorEnlace;
 
   StreamSubscription<AuthState>? _sub;
 
@@ -31,9 +35,24 @@ class Sesion extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final mantener = prefs.getBool('mantener_sesion') ?? true;
     // (No se cierra si venimos de un enlace del email: recuperar o confirmar cuenta.)
-    final vieneDeEnlace = kIsWeb && Uri.base.queryParameters.containsKey('code');
+    final q = kIsWeb ? Uri.base.queryParameters : const <String, String>{};
+    final tokenHash = q['token_hash'];
+    final vieneDeEnlace = q.containsKey('code') || tokenHash != null;
     if (!mantener && !vieneDeEnlace && db.auth.currentUser != null) {
       await db.auth.signOut();
+    }
+
+    // Enlace del email de recuperar contraseña (lleva token_hash en vez de code):
+    // vale aunque se abra en otro navegador que donde se pidió (p. ej. pedido
+    // desde la app instalada en iPhone y abierto en Safari).
+    if (tokenHash != null && q['type'] == 'recovery') {
+      js.limpiarUrl(_vuelta); // quita el código de la barra de direcciones
+      try {
+        await db.auth.verifyOTP(type: OtpType.recovery, tokenHash: tokenHash);
+        modoNuevaPassword = true;
+      } catch (_) {
+        errorEnlace = 'Este enlace ya se ha usado o ha caducado. Pide otro aquí abajo.';
+      }
     }
 
     usuario = db.auth.currentUser;

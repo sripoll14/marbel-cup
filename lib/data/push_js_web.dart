@@ -39,3 +39,13 @@ double huecoAbajo() {
     return 0;
   }
 }
+
+@JS('history')
+external _Historia get _historia;
+
+extension type _Historia._(JSObject _) implements JSObject {
+  external void replaceState(JSAny? datos, String titulo, String url);
+}
+
+/// Cambia la dirección de la barra sin recargar (para quitar códigos de un solo uso).
+void limpiarUrl(String url) => _historia.replaceState(null, '', url);

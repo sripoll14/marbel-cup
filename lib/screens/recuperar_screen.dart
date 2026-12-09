@@ -38,6 +38,7 @@ class _RecuperarScreenState extends State<RecuperarScreen> {
       _error = null;
     });
     try {
+      sesion.errorEnlace = null;
       await sesion.pedirRecuperacion(_email.text);
       setState(() {
         _enviado = true;
@@ -147,6 +148,10 @@ class _RecuperarScreenState extends State<RecuperarScreen> {
           cuerpo = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('RECUPERAR CONTRASEÑA', style: MarbelText.titular(38)),
             const SizedBox(height: 8),
+            if (sesion.errorEnlace != null) ...[
+              Text(sesion.errorEnlace!, style: const TextStyle(color: Color(0xFFFF7A85), fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+            ],
             const Text('Escribe el email de tu cuenta y te mandamos un enlace para crear una contraseña nueva. '
                 'Sirve tanto para La Porra como para el panel de gestión.',
                 style: TextStyle(color: MarbelColors.texto2, height: 1.4)),

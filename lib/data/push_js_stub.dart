@@ -8,3 +8,4 @@ Future<String> desactivar() async => '';
 void mostrarInstalar() {}
 void descargar(String nombre, String texto) {}
 double huecoAbajo() => 0;
+void limpiarUrl(String url) {}

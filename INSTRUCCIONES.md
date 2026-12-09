@@ -62,6 +62,17 @@ Sin esto, los enlaces de "confirma tu email" y "recuperar contraseña" no vuelve
 
 Opcional: en **Authentication → Emails** puedes traducir al español los textos de los correos ("Confirm signup", "Reset password").
 
+**Email de recuperar contraseña (obligatorio):** en **Authentication → Emails → Templates → Reset password** el enlace tiene que ser este, para que funcione aunque se abra en otro navegador (app instalada en iPhone → Safari):
+
+```html
+<h2>Recupera tu contraseña</h2>
+<p>Hemos recibido una petición para cambiar la contraseña de tu cuenta de Marbel Football Cup.</p>
+<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Elegir una contraseña nueva</a></p>
+<p>El enlace caduca en 1 hora. Si no lo has pedido tú, ignora este correo.</p>
+```
+
+**Emails a cualquier persona:** sin SMTP propio, Supabase solo envía a los miembros del equipo. En **Authentication → Emails → SMTP Settings** está activado con el Gmail de Marbel (smtp.gmail.com, 465, contraseña de aplicación).
+
 ## 4. Probar en tu ordenador
 
 En la terminal, dentro de `C:\proyectos\marbel_torneo\marbel-cup`:

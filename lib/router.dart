@@ -15,7 +15,8 @@ Page<void> _p(Widget w) => NoTransitionPage(child: w);
 /// Rutas. En la web se ven como .../#/torneos/<id>/calendario...
 /// El panel de gestión (/gestion) no aparece en ningún menú público.
 final appRouter = GoRouter(
-  initialLocation: '/',
+  // Si el enlace del email ya no vale, se abre directamente para pedir otro.
+  initialLocation: sesion.errorEnlace != null ? '/recuperar' : '/',
   refreshListenable: sesion,
   redirect: (context, state) {
     // Al abrir el enlace del email de recuperar contraseña.
