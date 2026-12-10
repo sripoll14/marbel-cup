@@ -92,10 +92,10 @@ class _EnDirectoScreenState extends State<EnDirectoScreen> {
       final actual = _liga == null ? null : datos.liga(_liga!);
       if (actual != null &&
           ((_filtro.categoria != null && actual.categoriaId != _filtro.categoria) ||
-              (_filtro.nivel != null && actual.nivelId != _filtro.nivel))) {
+              (_filtro.nivel != null && !Nivel.de(actual.nivelId).incluye(_filtro.nivel!)))) {
         final otra = ligas.where((l) =>
             (_filtro.categoria == null || l.categoriaId == _filtro.categoria) &&
-            (_filtro.nivel == null || l.nivelId == _filtro.nivel)).firstOrNull;
+            (_filtro.nivel == null || Nivel.de(l.nivelId).incluye(_filtro.nivel!))).firstOrNull;
         if (otra != null) _liga = otra.id;
       }
       final hueco = SizedBox(height: ancho ? 44 : 30);

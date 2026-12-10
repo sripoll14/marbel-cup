@@ -131,21 +131,23 @@ class Tarjeta extends StatelessWidget {
 /// Píldora de color (nivel, estado...).
 class Pastilla extends StatelessWidget {
   const Pastilla(this.texto,
-      {super.key, required this.fondo, required this.color, this.icono, this.tamano = 12});
+      {super.key, required this.fondo, required this.color, this.icono, this.tamano = 12, this.degradado});
   final String texto;
   final Color fondo;
+  final Gradient? degradado; // niveles dobles: dos colores
   final Color color;
   final IconData? icono;
   final double tamano;
 
   factory Pastilla.nivel(Nivel n, {String? texto, double tamano = 12}) =>
-      Pastilla(texto ?? n.nombre, fondo: n.color, color: n.texto, tamano: tamano);
+      Pastilla(texto ?? n.nombre, fondo: n.color, color: n.texto, tamano: tamano, degradado: n.degradado);
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: tamano * .8, vertical: tamano * .3),
-      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(
+          color: degradado == null ? fondo : null, gradient: degradado, borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

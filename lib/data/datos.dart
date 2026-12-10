@@ -561,14 +561,20 @@ class Datos extends ChangeNotifier {
   /// Niveles que tiene el torneo elegido (los de sus ligas y su cuadro de
   /// horarios), en orden. Sirve para los filtros: si no hay femenino, no sale.
   List<Nivel> get nivelesDelTorneo {
+    // Los niveles dobles (Iniciación - Medio) cuentan como sus dos niveles
+    List<String> partes(String id) {
+      final n = Nivel.de(id);
+      return n.partes.isEmpty ? [n.id] : n.partes;
+    }
+
     final ids = <String>{
-      for (final l in ligasActuales) l.nivelId,
+      for (final l in ligasActuales) ...partes(l.nivelId),
       for (final d in proyecto?.horario ?? const <DiaHorario>[])
         for (final s in d.sedes)
           for (final b in s)
-            for (final n in b.niveles) n.id,
+            for (final n in b.niveles) ...partes(n.id),
     };
-    return Nivel.todos.where((n) => ids.contains(n.id)).toList();
+    return Nivel.sencillos.where((n) => ids.contains(n.id)).toList();
   }
 
   /// ¿El torneo elegido no tiene niveles? (no salen los filtros de nivel)

@@ -225,7 +225,11 @@ class _CompeticionState extends State<Competicion> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Container(width: 12, height: 12, decoration: BoxDecoration(color: nivel.color, shape: BoxShape.circle)),
+                Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                        color: nivel.degradado == null ? nivel.color : null, gradient: nivel.degradado, shape: BoxShape.circle)),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(

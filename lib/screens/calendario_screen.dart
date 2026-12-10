@@ -43,7 +43,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
   List<Partido> _filtrados() {
     return datos.partidos.where((p) {
       if (_dia >= 0 && _dia < _dias.length && soloDia(p.hora) != _dias[_dia]) return false;
-      if (_nivel != 'todos' && datos.liga(p.ligaId)?.nivelId != _nivel) return false;
+      if (_nivel != 'todos' && !Nivel.de(datos.liga(p.ligaId)?.nivelId).incluye(_nivel)) return false;
       if (_sede != 'todas' && p.sedeId != _sede) return false;
       if (_soloFavoritos && !favoritos.es(p.localId ?? '') && !favoritos.es(p.visitanteId ?? '')) {
         return false;
@@ -391,9 +391,9 @@ class RejillaDia extends StatelessWidget {
     final alto = ancho ? 84.0 : 70.0;
 
     Widget bloque(Bloque b, double h) {
-      final activo = nivel == 'todos' || b.niveles.any((n) => n.id == nivel);
+      final activo = nivel == 'todos' || b.niveles.any((n) => n.incluye(nivel));
       final c1 = b.niveles.first.color;
-      final c2 = b.niveles.length > 1 ? b.niveles[1].color : c1;
+      final c2 = b.niveles.length > 1 ? b.niveles[1].color : (b.niveles.first.color2 ?? c1);
       final soloCategoria = b.niveles.first.id == 'categoria';
       return AnimatedOpacity(
         duration: const Duration(milliseconds: 250),

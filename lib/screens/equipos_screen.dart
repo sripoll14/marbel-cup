@@ -45,7 +45,7 @@ class _EquiposScreenState extends State<EquiposScreen> {
       if (q.isNotEmpty && !coincide('${e.nombre} ${e.localidad ?? ''}', q)) return false;
       final ls = _ligas(e);
       if (_cat != 'Todas' && _grupos.contains(_cat) && !ls.any((x) => x.$1?.grupo == _cat)) return false;
-      if (_nivel != 'todos' && !ls.any((x) => x.$2.id == _nivel)) return false;
+      if (_nivel != 'todos' && !ls.any((x) => x.$2.incluye(_nivel))) return false;
       if (_genero != 'Todos') {
         final fem = ls.any((x) => x.$1?.femenina ?? false);
         if (_genero == 'Femenino' && !fem) return false;

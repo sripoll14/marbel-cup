@@ -15,11 +15,15 @@ DateTime? _t(dynamic v) => v == null ? null : DateTime.parse(v as String).toLoca
 // Niveles
 // ---------------------------------------------------------------------------
 class Nivel {
-  const Nivel(this.id, this.nombre, this.color, this.texto);
+  const Nivel(this.id, this.nombre, this.color, this.texto, {this.color2, this.partes = const []});
   final String id;
   final String nombre;
   final Color color;
   final Color texto; // color del texto encima
+
+  /// Niveles dobles (Infantil F11): segundo color y los niveles que abarca.
+  final Color? color2;
+  final List<String> partes;
 
   static const iniciacion =
       Nivel('iniciacion', 'Iniciación', MarbelColors.iniciacion, Color(0xFF1A0A00));
@@ -28,7 +32,29 @@ class Nivel {
   static const femenino =
       Nivel('femenino', 'Femenino', MarbelColors.femenino, Color(0xFF2A0019));
 
-  static const todos = [iniciacion, medio, elite, femenino];
+  /// Niveles dobles: p. ej. Infantil F11 «Iniciación - Medio». Al filtrar por
+  /// Iniciación o por Medio también salen.
+  static const iniciacionMedio = Nivel('iniciacion_medio', 'Iniciación - Medio', MarbelColors.iniciacion,
+      Color(0xFF1A0A00), color2: MarbelColors.medio, partes: ['iniciacion', 'medio']);
+  static const medioElite = Nivel('medio_elite', 'Medio - Élite', MarbelColors.medio, Color(0xFF1A1400),
+      color2: MarbelColors.elite, partes: ['medio', 'elite']);
+
+  /// Los de siempre (los que salen en los filtros).
+  static const sencillos = [iniciacion, medio, elite, femenino];
+  static const todos = [iniciacion, medio, elite, iniciacionMedio, medioElite, femenino];
+
+  /// ¿Sale al filtrar por [nivel]? (Iniciación - Medio sale con Iniciación y con Medio)
+  bool incluye(String nivel) => id == nivel || partes.contains(nivel);
+
+  /// Fondo de dos colores (como en el cuadro del calendario), o null si es de uno.
+  Gradient? get degradado => color2 == null
+      ? null
+      : LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color, color, color2!, color2!],
+          stops: const [0, .5, .5, 1],
+        );
 
   /// En torneos sin niveles (`"sin_niveles": true` en el proyecto): cada
   /// categoría con su color, y sin nombre de nivel.

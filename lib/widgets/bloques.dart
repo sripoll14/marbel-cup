@@ -91,7 +91,8 @@ class _Niveles extends StatelessWidget {
           Container(
             width: w,
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: n.color, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(
+                color: n.degradado == null ? n.color : null, gradient: n.degradado, borderRadius: BorderRadius.circular(20)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(n.nombre.toUpperCase(), style: MarbelText.titular(ancho ? 34 : 26, color: n.texto)),
               const SizedBox(height: 6),

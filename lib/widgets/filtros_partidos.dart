@@ -31,7 +31,7 @@ class FiltroPartidos {
   bool cumple(Partido p) {
     if (sede != null && p.sedeId != sede) return false;
     final l = datos.liga(p.ligaId);
-    if (nivel != null && l?.nivelId != nivel) return false;
+    if (nivel != null && !Nivel.de(l?.nivelId).incluye(nivel!)) return false;
     if (categoria != null && l?.categoriaId != categoria) return false;
     return true;
   }
