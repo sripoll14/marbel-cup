@@ -233,7 +233,8 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
   final _pass = TextEditingController();
   final _alias = TextEditingController();
   String? _aliasServidor; // lo que dice la base de datos (cogido, no permitido...)
-  String? _equipo; // '' = sin equipo
+  bool? _tieneEquipo; // ¿Perteneces a algún equipo? null = sin contestar
+  String? _equipo;
   bool _privacidad = false;
   bool _edad = false;
   bool _mantener = true;
@@ -248,7 +249,9 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
         'e': validarEmail(_email.text),
         'p': validarPassword(_pass.text),
         'al': validarAlias(_alias.text) ?? _aliasServidor,
-        't': _equipo == null ? 'Elige tu equipo o «No pertenezco a ningún equipo»' : null,
+        't': _tieneEquipo == null
+            ? 'Dinos si perteneces a algún equipo'
+            : (_tieneEquipo! && _equipo == null ? 'Elige tu equipo' : null),
         'ok': _privacidad ? null : 'Tienes que aceptar la política de privacidad',
         'edad': _edad ? null : 'Tienes que confirmarlo para crear la cuenta',
       };
@@ -277,7 +280,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
         apellidos: _apellidos.text,
         email: _email.text,
         password: _pass.text,
-        equipoId: _equipo == '' ? null : _equipo,
+        equipoId: _tieneEquipo == true ? _equipo : null,
         alias: _alias.text,
         mantener: _mantener,
       );
@@ -362,30 +365,46 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
           ),
           const SizedBox(height: 12),
           const Text.rich(TextSpan(children: [
-            TextSpan(text: '¿De qué equipo eres?'),
+            TextSpan(text: '¿Perteneces a algún equipo?'),
             TextSpan(text: ' *', style: TextStyle(color: MarbelColors.cian, fontWeight: FontWeight.w800)),
           ]), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFFC8D0F5))),
           const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            initialValue: _equipo,
-            isExpanded: true,
-            dropdownColor: MarbelColors.tarjeta,
-            hint: const Text('Elige una opción'),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: MarbelColors.fondoAlto,
-              isDense: true,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: err['t'] != null ? const Color(0xFFFF7A85) : const Color(0xFF2B35A6)),
-              ),
+          Wrap(spacing: 10, children: [
+            ChoiceChip(
+              label: const Text('Sí'),
+              selected: _tieneEquipo == true,
+              onSelected: (_) => setState(() => _tieneEquipo = true),
             ),
-            items: [
-              for (final e in equipos) DropdownMenuItem(value: e.id, child: Text(e.nombre)),
-              const DropdownMenuItem(value: '', child: Text('No pertenezco a ningún equipo')),
-            ],
-            onChanged: (v) => setState(() => _equipo = v),
-          ),
+            ChoiceChip(
+              label: const Text('No'),
+              selected: _tieneEquipo == false,
+              onSelected: (_) => setState(() {
+                _tieneEquipo = false;
+                _equipo = null;
+              }),
+            ),
+          ]),
+          // Solo si dice que sí: la lista de equipos
+          if (_tieneEquipo == true) ...[
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _equipo,
+              isExpanded: true,
+              dropdownColor: MarbelColors.tarjeta,
+              hint: const Text('Elige tu equipo'),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: MarbelColors.fondoAlto,
+                isDense: true,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: err['t'] != null ? const Color(0xFFFF7A85) : const Color(0xFF2B35A6)),
+                ),
+              ),
+              items: [for (final e in equipos) DropdownMenuItem(value: e.id, child: Text(e.nombre))],
+              onChanged: (v) => setState(() => _equipo = v),
+            ),
+          ],
           if (err['t'] != null) ...[
             const SizedBox(height: 4),
             Text(err['t']!, style: const TextStyle(color: Color(0xFFFF7A85), fontSize: 13, fontWeight: FontWeight.w600)),
