@@ -461,10 +461,15 @@ class Perfil {
         sedeId = _s(m['sede_id']),
         email = _s(m['email']),
         comentariosBloqueado = m['comentarios_bloqueado'] == true,
+        propietaria = m['propietaria'] == true,
         alias = _s(m['alias']),
         aliasVetadoEn = m['alias_vetado_en'] == null ? null : DateTime.parse(m['alias_vetado_en'] as String).toLocal();
 
   final String id;
+
+  /// La administradora por encima de las demás (SQL 24): solo ella cambia
+  /// sus permisos y da o quita Administración.
+  final bool propietaria;
 
   /// Lo único que se ve en público (ranking de La Porra).
   final String? alias;

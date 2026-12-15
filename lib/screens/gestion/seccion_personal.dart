@@ -36,6 +36,15 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
     }
   }
 
+  bool get _soyPropietaria => sesion.perfil?.propietaria ?? false;
+
+  /// ¿Este rol de esta persona está bloqueado para quien mira? (SQL 24)
+  bool _bloqueado(Perfil p, Rol r) => !_soyPropietaria && (p.propietaria || r == Rol.admin);
+
+  String _porQue(Perfil p) => p.propietaria
+      ? 'Los permisos de la propietaria solo los puede cambiar ella'
+      : 'Solo la propietaria puede dar o quitar Administración';
+
   /// Marca o desmarca un rol de una persona.
   Future<void> _alternarRol(Perfil p, Rol r, bool activar) async {
     if (!activar && r == Rol.admin && p.id == sesion.usuario?.id) {
@@ -74,7 +83,7 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
             '2. Búscala aquí por nombre o email y cámbiale el rol.\n'
             '3. Entra en …/#/gestion con su email y contraseña.\n\n'
             'Puedes marcar varios roles a la vez (por ejemplo, Mesa de sede + Comunicación).\n'
-            '• Administración: todo.\n'
+            '• Administración: todo. Solo la propietaria puede dar o quitar este rol.\n'
             '• Mesa de sede: resultados, goles, campos, retrasos y avisos de SU sede.\n'
             '• Comunicación: avisos y galería.\n'
             '• Sin ningún rol marcado: usuario normal (solo La Porra).',
@@ -121,8 +130,19 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 240),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text('${p.nombre} ${p.apellidos}${p.id == sesion.usuario?.id ? ' (tú)' : ''}',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${p.nombre} ${p.apellidos}${p.id == sesion.usuario?.id ? ' (tú)' : ''}',
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      if (p.propietaria) ...[
+                        const SizedBox(width: 8),
+                        const Tooltip(
+                          message: 'Solo ella puede cambiar sus permisos y dar o quitar Administración',
+                          child: Icon(Icons.workspace_premium_rounded, size: 18, color: MarbelColors.cian),
+                        ),
+                        const Text(' Propietaria',
+                            style: TextStyle(color: MarbelColors.cian, fontWeight: FontWeight.w700, fontSize: 13)),
+                      ],
+                    ]),
                     Text(p.email ?? '—', style: const TextStyle(color: MarbelColors.apagado, fontSize: 13)),
                   ]),
                 ),
@@ -134,7 +154,9 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
                       FilterChip(
                         label: Text(rolTexto(r)),
                         selected: p.tiene(r),
-                        onSelected: (v) => _alternarRol(p, r, v),
+                        tooltip: _bloqueado(p, r) ? _porQue(p) : null,
+                        // Los de la propietaria y Administración: solo la propietaria
+                        onSelected: _bloqueado(p, r) ? null : (v) => _alternarRol(p, r, v),
                       ),
                   ]),
                 ]),
@@ -150,7 +172,13 @@ class _SeccionPersonalState extends State<SeccionPersonal> {
                         if (p.sedeId != null && !datos.sedesTorneo.any((s) => s.id == p.sedeId))
                           (p.sedeId!, '${datos.sede(p.sedeId)?.nombre ?? 'Otra sede'} (de otro torneo)'),
                       ],
-                      onCambio: (v) => _cambiar(p, {'sede_id': v}),
+                      onCambio: (v) {
+                        if (p.propietaria && !_soyPropietaria) {
+                          avisar(context, _porQue(p), error: true);
+                        } else {
+                          _cambiar(p, {'sede_id': v});
+                        }
+                      },
                     ),
                   ),
               ]),
