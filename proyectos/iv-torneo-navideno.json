@@ -423,6 +423,14 @@
       "botones": true
     },
     {
+      "tipo": "documento",
+      "etiqueta": "Normativa",
+      "titulo": "Reglamento del torneo",
+      "texto": "Todas las normas del IV Torneo Navideño: documentación, horarios, puntualidad, desempates, penaltis, sanciones, seguros y zona de picnic.",
+      "url": "reglamentos/iv-torneo-navideno-26-27.pdf",
+      "boton": "Ver el reglamento (PDF)"
+    },
+    {
       "tipo": "preguntas",
       "titulo": "Preguntas frecuentes",
       "items": [
@@ -444,7 +452,7 @@
         ],
         [
           "¿Qué pasa si reservo y luego no podemos ir?",
-          "El importe de la reserva (100€) no se devuelve. Para cualquier otro caso, consultad con la organización."
+          "Una vez hecho el pago, no se devuelve el importe de la inscripción (tampoco la reserva). Solo se devuelve, entero, si la organización suspende el torneo de forma definitiva.\n\nSi el torneo se aplaza por mal tiempo o por una alerta y no podéis venir en la nueva fecha, tampoco se devuelve."
         ],
         [
           "¿Hay sitio para aparcar y algo para comer?",
@@ -453,6 +461,26 @@
         [
           "¿Se publican datos de los jugadores?",
           "No. No publicamos plantillas, nombres, edades ni fotos de perfil de los jugadores: en resultados, estadísticas y notificaciones solo salen los equipos. Las fotos de la galería están autorizadas por los clubes."
+        ],
+        [
+          "¿Con cuánta antelación tenemos que estar en el campo?",
+          "Los equipos tienen que estar preparados en el campo 15 minutos antes de cada partido. No hay minutos de cortesía: si un equipo no se presenta, pierde 3-0."
+        ],
+        [
+          "¿Qué sanciones hay?",
+          "Doble amarilla: se pierde ese partido.\nRoja directa: se pierde ese partido y el siguiente."
+        ],
+        [
+          "¿Qué documentación hay que llevar?",
+          "En el registro de entrada se comprueba a todos los jugadores con la hoja de inscripción. Cada jugador tiene que identificarse con DNI, libro de familia, ficha federativa u otro documento oficial con su nombre, foto y fecha de nacimiento. El registro se hace por equipo, no de uno en uno.\n\nLlevad la documentación a los campos: la organización puede pedirla en cualquier momento del torneo."
+        ],
+        [
+          "¿Qué balones y equipación hay que llevar?",
+          "Se juega con balón de talla 4 en fútbol 8 y de talla 5 en fútbol 11. La organización pone los balones de los partidos, pero no deja balones para calentar: traed los vuestros.\n\nCada club tiene que traer al menos una equipación numerada; la segunda es opcional. Si los colores de los dos equipos se parecen, el visitante juega con peto."
+        ],
+        [
+          "¿Podemos llevar comida, carpas o mascotas?",
+          "Sí, hay zona de picnic para equipos y familias: se pueden poner carpas, mesas y sillas en las zonas habilitadas, sin invadir los campos ni las zonas de paso.\n\nNo se puede entrar con cristal. Comida y bebida en su justa medida: el acceso es gratuito y hay cantina y bar. Mantened limpio el recinto. Para entrar con animales, consultad antes con la organización."
         ]
       ]
     },

@@ -46,6 +46,7 @@ class BloquesProyecto extends StatelessWidget {
         'imagen' => _ImagenBloque(b),
         'contacto' => _Contacto(b),
         'opinion' => _Opinion(b),
+        'documento' => _Documento(b),
         _ => null,
       };
 }
@@ -577,6 +578,36 @@ class _Contacto extends StatelessWidget {
         ],
         const _BotonesContacto(),
       ]),
+    );
+  }
+}
+
+/// Un documento del torneo (p. ej. el reglamento en PDF) con un botón para abrirlo.
+/// La dirección puede ser de internet o un archivo de la web (en web/, p. ej.
+/// "reglamentos/iv-torneo-navideno-26-27.pdf").
+class _Documento extends StatelessWidget {
+  const _Documento(this.b);
+  final Map<String, dynamic> b;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = _s(b['url']);
+    if (url == null || url.isEmpty) return const SizedBox.shrink();
+    final texto = _s(b['texto']);
+    return _conTitulo(
+      b,
+      Tarjeta(
+        padding: const EdgeInsets.all(18),
+        child: Wrap(spacing: 18, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          const Icon(Icons.picture_as_pdf_rounded, size: 40, color: MarbelColors.cian),
+          if (texto != null)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Text(texto, style: const TextStyle(color: MarbelColors.texto2, fontSize: 16, height: 1.45)),
+            ),
+          BotonCian(_s(b['boton']) ?? 'Ver el documento', icono: Icons.open_in_new_rounded, onTap: () => abrirDocumento(url)),
+        ]),
+      ),
     );
   }
 }

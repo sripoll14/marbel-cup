@@ -130,7 +130,7 @@ class Proyecto {
 
   static const tiposDeBloque = {
     'niveles', 'mapa_sedes', 'sedes', 'horario', 'lista_iconos', 'equipos_destacados',
-    'precios', 'preguntas', 'texto', 'imagen', 'contacto', 'opinion',
+    'precios', 'preguntas', 'texto', 'imagen', 'contacto', 'opinion', 'documento',
   };
 }
 

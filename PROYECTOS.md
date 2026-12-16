@@ -177,6 +177,18 @@ Iconos: `calendario`, `silbato`, `balon`, `agua`, `musica`, `camara`, `micro`, `
  "items": [["¿Puedo elegir el nivel?", "Sí. Al inscribiros…"]]}
 ```
 
+### `documento`
+
+Un documento del torneo (por ejemplo, el reglamento en PDF) con un botón para abrirlo:
+
+```json
+{"tipo": "documento", "etiqueta": "Normativa", "titulo": "Reglamento del torneo",
+ "texto": "Todas las normas del torneo…", "url": "reglamentos/iv-torneo-navideno-26-27.pdf",
+ "boton": "Ver el reglamento (PDF)"}
+```
+
+`url`: una dirección de internet o un archivo de la propia web. Los PDF de cada torneo se guardan en `web/reglamentos/` (uno por torneo, con el nombre del torneo) y se publican con la app.
+
 ### `texto`, `imagen`, `contacto`, `opinion`
 
 ```json

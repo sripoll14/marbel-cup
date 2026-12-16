@@ -13,6 +13,14 @@ bool esAncho(BuildContext context) => MediaQuery.sizeOf(context).width >= 1000;
 Future<void> abrir(String url) =>
     launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
+/// Abre un documento: de internet tal cual, o un archivo de la web (carpeta web/).
+Future<void> abrirDocumento(String url) {
+  final u = url.startsWith('http')
+      ? url
+      : (kIsWeb ? Uri.base.resolve(url).toString() : 'https://sripoll14.github.io/marbel-cup/$url');
+  return launchUrl(Uri.parse(u), webOnlyWindowName: '_blank');
+}
+
 /// Abre una página legal (están en web/legal/).
 Future<void> abrirLegal(String doc) {
   final url = kIsWeb
