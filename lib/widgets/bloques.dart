@@ -54,6 +54,13 @@ class BloquesProyecto extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Utilidades
 // ---------------------------------------------------------------------------
+/// El equipo con ese nombre, sin fijarse en puntos, espacios, acentos ni
+/// mayúsculas («F.C. Cartagena SAD» = «FC Cartagena SAD»).
+Equipo? _equipoPorNombre(String nombre) {
+  String k(String s) => paraBuscar(s).replaceAll(RegExp(r'[^a-z0-9]'), '');
+  final buscado = k(nombre);
+  return datos.equipos.where((e) => k(e.nombre) == buscado).firstOrNull;
+}
 String? _s(dynamic v) => v == null ? null : '$v';
 List<dynamic> _l(dynamic v) => v is List ? v : const [];
 
@@ -346,7 +353,7 @@ class _EquiposDestacados extends StatelessWidget {
                       child: const Text('?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF8F99D6))),
                     )
                   else
-                    Escudo(datos.equipos.where((e) => e.nombre == nombre).firstOrNull, tamano: 48),
+                    Escudo(_equipoPorNombre(nombre), tamano: 48),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(nombre ?? 'Por anunciar',
