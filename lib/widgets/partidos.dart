@@ -8,6 +8,9 @@ import 'comunes.dart';
 
 /// Texto y colores del estado de un partido.
 (String, Color, Color) estadoPartido(Partido p) {
+  if (p.enDescanso && datos.conDescanso(p.ligaId)) {
+    return ('Descanso', MarbelColors.enJuego, MarbelColors.blanco);
+  }
   if (p.estado == Estado.enJuego) {
     final m = datos.minutoDe(p);
     return (m.isEmpty ? 'En juego' : 'En juego · $m', MarbelColors.enJuego, MarbelColors.blanco);

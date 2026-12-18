@@ -65,6 +65,8 @@ Si el archivo tiene un error, el panel lo dice al subirlo y no cambia nada.
 | `sedes` | Sedes en orden, por su nombre. Si una no existe, se crea al subir el proyecto. Para darle todos sus datos: `{"nombre": "Cartagena", "nombre_oficial": "Campo EF Santa Ana", "maps_url": "https://maps.app.goo.gl/...", "servicios": ["Cantina", "Aparcamiento"], "foto_url": "https://..."}` |
 | `equipos` | Normalmente no se pone: en «Equipos» salen los clubes inscritos en este torneo (apuntados en el panel, con liga o sin ella). `"todos"` = salen todos los clubes de la web. |
 | `duracion_partido` | Minutos de cada partido (opcional). Con él, el minuto en directo se queda en «25'+» al pasarse. |
+| `duracion_categorias` | Minutos de los partidos de alguna categoría que dura distinto (opcional): `{"Infantil F11": 40}`. Las que no estén usan `duracion_partido`. |
+| `descanso_categorias` | Categorías que juegan dos partes con descanso (opcional): `["Infantil F11"]`. La mesa tiene el botón «Descanso» y el minuto va «20'+», «Descanso», 21'… «40'+». |
 | `sin_niveles` | `true` = torneo sin niveles (iniciación, medio…): no salen los filtros de nivel y cada categoría va de su color. |
 | `colores_categorias` | Con `sin_niveles`, el color de cada categoría: `{"Benjamín 1º año": "#2EE6F2", "Benjamín 2º año": "#FFA62B"}`. |
 

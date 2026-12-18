@@ -199,6 +199,7 @@ class _EditorPartido extends StatelessWidget {
     final empate = p.tieneMarcador && p.golesLocal == p.golesVisitante;
     final penaltis = p.fase != Fase.liga && empate;
     final golesPartido = datos.todosGoles.where((g) => g.partidoId == p.id).toList();
+    final conDescanso = datos.conDescanso(p.ligaId);
 
     Widget marcador(String? equipoId, int? goles, String campo) {
       final e = datos.equipo(equipoId);
@@ -234,7 +235,7 @@ class _EditorPartido extends StatelessWidget {
               'id': nuevoId(),
               'partido_id': p.id,
               'equipo_id': equipoId,
-              'minuto': empieza ? 1 : p.minutoAhora, // terminado: sin minuto
+              'minuto': empieza ? 1 : datos.minutoParaGol(p), // terminado: sin minuto
             });
           }
           if (context.mounted) _cambiar(context, cambios);
@@ -283,20 +284,45 @@ class _EditorPartido extends StatelessWidget {
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             const Text('Estado', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFFC8D0F5))),
             const SizedBox(height: 4),
-            SegmentedButton<Estado>(
-              segments: const [
-                ButtonSegment(value: Estado.programado, label: Text('Próximo')),
-                ButtonSegment(value: Estado.enJuego, label: Text('En juego')),
-                ButtonSegment(value: Estado.finalizado, label: Text('Final')),
+            SegmentedButton<String>(
+              segments: [
+                const ButtonSegment(value: 'programado', label: Text('Próximo')),
+                const ButtonSegment(value: 'en_juego', label: Text('En juego')),
+                // Solo en las categorías con dos partes (Infantil)
+                if (conDescanso) const ButtonSegment(value: 'descanso', label: Text('Descanso')),
+                const ButtonSegment(value: 'finalizado', label: Text('Final')),
               ],
-              selected: {p.estado == Estado.aplazado ? Estado.programado : p.estado},
+              selected: {
+                conDescanso && p.enDescanso ? 'descanso' : estadoSql(p.estado == Estado.aplazado ? Estado.programado : p.estado)
+              },
               onSelectionChanged: (s) {
-                final e = s.first;
-                final cambios = <String, dynamic>{'estado': estadoSql(e)};
-                // Al pasar a «En juego» se guarda la hora de verdad (para el minuto en directo)
-                if (e == Estado.enJuego && p.estado != Estado.enJuego) cambios['inicio_real'] = _ahora();
-                if (e == Estado.programado) cambios['inicio_real'] = null;
-                if (e != Estado.programado && !p.tieneMarcador) {
+                final v = s.first;
+                final cambios = <String, dynamic>{'estado': v == 'descanso' ? 'en_juego' : v};
+                if (v == 'descanso') {
+                  // Empieza el descanso: el minuto se para y sale «Descanso»
+                  if (p.estado != Estado.enJuego) cambios['inicio_real'] = _ahora();
+                  cambios['descanso_inicio'] = _ahora();
+                  cambios['segunda_inicio'] = null;
+                } else if (v == 'en_juego') {
+                  if (conDescanso && p.enDescanso) {
+                    // Vuelve del descanso: empieza la 2ª parte (21', 22'…)
+                    cambios['segunda_inicio'] = _ahora();
+                  } else if (p.estado != Estado.enJuego) {
+                    // Al pasar a «En juego» se guarda la hora de verdad (para el minuto en directo)
+                    cambios['inicio_real'] = _ahora();
+                    if (conDescanso) {
+                      cambios['descanso_inicio'] = null;
+                      cambios['segunda_inicio'] = null;
+                    }
+                  }
+                } else if (v == 'programado') {
+                  cambios['inicio_real'] = null;
+                  if (conDescanso) {
+                    cambios['descanso_inicio'] = null;
+                    cambios['segunda_inicio'] = null;
+                  }
+                }
+                if (v != 'programado' && !p.tieneMarcador) {
                   cambios['goles_local'] = 0;
                   cambios['goles_visitante'] = 0;
                 }

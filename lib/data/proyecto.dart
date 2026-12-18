@@ -49,6 +49,19 @@ class Proyecto {
     return v is num && v > 0 ? v.toInt() : null;
   }
 
+  /// Minutos de cada partido en una categoría (`duracion_categorias`,
+  /// por ejemplo `{"Infantil F11": 40}`). Si la categoría no está, vale
+  /// `duracion_partido`.
+  int? duracionDe(String? categoria) {
+    final v = _mapa(json['duracion_categorias'])[categoria];
+    return v is num && v > 0 ? v.toInt() : duracionPartido;
+  }
+
+  /// Categorías que juegan dos partes con descanso (`descanso_categorias`,
+  /// por ejemplo `["Infantil F11"]`). En ellas la mesa tiene el botón «Descanso».
+  bool tieneDescanso(String? categoria) =>
+      categoria != null && _lista(json['descanso_categorias']).contains(categoria);
+
   /// Torneo sin niveles (iniciación, medio…): no salen y cada categoría va de un color.
   bool get sinNiveles => json['sin_niveles'] == true;
 

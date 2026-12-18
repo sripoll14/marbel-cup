@@ -292,6 +292,8 @@ class Partido {
         penaltisLocal = _i(m['penaltis_local']),
         penaltisVisitante = _i(m['penaltis_visitante']),
         inicioReal = _t(m['inicio_real']),
+        descansoInicio = _t(m['descanso_inicio']),
+        segundaInicio = _t(m['segunda_inicio']),
         actualizado = _t(m['actualizado']);
 
   final String id;
@@ -312,7 +314,15 @@ class Partido {
 
   /// Cuándo se marcó «En juego» de verdad (para el minuto en directo).
   final DateTime? inicioReal;
+
+  /// Cuándo se marcó «Descanso» y cuándo empezó la 2ª parte (solo en las
+  /// categorías con descanso, como Infantil).
+  final DateTime? descansoInicio;
+  final DateTime? segundaInicio;
   final DateTime? actualizado;
+
+  /// Está en el descanso (sigue «en juego», pero entre las dos partes).
+  bool get enDescanso => estado == Estado.enJuego && descansoInicio != null && segundaInicio == null;
 
   DateTime get horaReal => hora.add(Duration(minutes: retrasoMin));
 
@@ -335,23 +345,35 @@ class Partido {
     return null;
   }
 
-  /// Minuto aproximado de juego (para "En directo").
   /// Minuto en el que va el partido ahora (1, 2… hasta 120), para apuntar un gol.
   /// Nada si no está en juego.
-  int? get minutoAhora {
+  int? get minutoAhora => minutoJuego();
+
+  /// Minuto de juego ahora. Con [mitad] (partidos con descanso): en el
+  /// descanso vale la mitad y la 2ª parte sigue desde mitad + 1 (21', 22'…).
+  int? minutoJuego({int? mitad}) {
     if (estado != Estado.enJuego) return null;
+    if (mitad != null && mitad > 0) {
+      if (enDescanso) return mitad;
+      if (segundaInicio != null) {
+        final s = DateTime.now().difference(segundaInicio!).inSeconds;
+        return (mitad + (s < 0 ? 1 : s ~/ 60 + 1)).clamp(1, 120);
+      }
+    }
     final s = DateTime.now().difference(inicioReal ?? horaReal).inSeconds;
     return (s < 0 ? 1 : s ~/ 60 + 1).clamp(1, 120);
   }
 
   /// Minuto de juego (a tiempo corrido) contando desde que se marcó «En juego».
   /// El primer minuto es el 1'. Con [duracion], al pasarla sale «25'+».
-  String minutoTexto({int? duracion}) {
+  /// Con [descanso] (dos partes): la 1ª se queda en «20'+», en el descanso
+  /// sale «Descanso» y la 2ª va de 21' a «40'+».
+  String minutoTexto({int? duracion, bool descanso = false}) {
     if (estado != Estado.enJuego) return '';
-    final desde = inicioReal ?? horaReal;
-    final s = DateTime.now().difference(desde).inSeconds;
-    if (s < 0) return "1'";
-    final m = s ~/ 60 + 1;
+    if (descanso && enDescanso) return 'Descanso';
+    final mitad = descanso && duracion != null && duracion > 1 ? duracion ~/ 2 : null;
+    final m = minutoJuego(mitad: mitad)!;
+    if (mitad != null && segundaInicio == null && m > mitad) return "$mitad'+";
     if (duracion != null && duracion > 0 && m > duracion) return "$duracion'+";
     return "$m'";
   }

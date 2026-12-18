@@ -15,6 +15,13 @@
     "desde": "09:00",
     "hasta": "21:00"
   },
+  "duracion_partido": 25,
+  "duracion_categorias": {
+    "Infantil F11": 40
+  },
+  "descanso_categorias": [
+    "Infantil F11"
+  ],
   "sedes": [
     "Albatera",
     "Granja de Rocamora",
@@ -352,7 +359,7 @@
         ],
         [
           "medalla",
-          "Medallas a los 1º, 2º y 3º"
+          "Medallas a los 1º, 2º, 3º y 4º"
         ],
         [
           "trofeo",
@@ -366,7 +373,7 @@
       "destacados": [
         {
           "icono": "medalla",
-          "texto": "Los 3 primeros: trofeo por equipo y medalla individual. El resto: trofeo por equipo y obsequio individual.",
+          "texto": "Los 4 primeros: trofeo por equipo y medalla individual. El resto: trofeo por equipo y obsequio individual.",
           "estilo": "relleno"
         },
         {
@@ -377,49 +384,8 @@
       ]
     },
     {
-      "tipo": "equipos_destacados",
-      "etiqueta": "Cabezas de serie confirmados",
-      "titulo": "Categoría Élite",
-      "equipos": [
-        "FC Cartagena SAD",
-        "Albacete Balompié",
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
       "tipo": "precios",
-      "titulo": "Precios y cómo participar",
-      "pastilla": "Plazas limitadas",
-      "precios": [
-        [
-          "Fútbol 8",
-          "200€",
-          "por equipo"
-        ],
-        [
-          "Fútbol 11",
-          "250€",
-          "por equipo"
-        ]
-      ],
-      "pasos": [
-        [
-          "Reserva del equipo",
-          "Con una cuota de 100€."
-        ],
-        [
-          "Resto del pago",
-          "Antes del 10 de diciembre."
-        ],
-        [
-          "Inscripción rellenada",
-          "Entregarla antes del 20 de diciembre."
-        ]
-      ],
-      "aviso": "El importe de la reserva no se devuelve. Las plazas no se guardan sin el pago.",
+      "titulo": "Reserva tu plaza",
       "botones": true
     },
     {

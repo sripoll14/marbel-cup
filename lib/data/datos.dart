@@ -497,11 +497,11 @@ class Datos extends ChangeNotifier {
   /// la fase final conjunta).
   String ligaFaseFinal(String ligaId) => liga(ligaId)?.finalEn ?? ligaId;
 
-  /// Minutos que dura un partido de esa liga (`duracion_partido` en el proyecto del torneo).
+  /// Minutos que dura un partido de esa liga (`duracion_categorias` o `duracion_partido` en el proyecto del torneo).
   int? duracionPartido(String ligaId) {
     final l = liga(ligaId);
     if (l == null) return null;
-    return torneos.where((t) => t.id == l.torneoId).firstOrNull?.proyecto?.duracionPartido;
+    return torneos.where((t) => t.id == l.torneoId).firstOrNull?.proyecto?.duracionDe(categoria(l.categoriaId)?.nombre);
   }
 
   /// Minuto de un gol como se enseña: «12'» o, pasada la duración, «25+2'».
@@ -513,8 +513,26 @@ class Datos extends ChangeNotifier {
     return d != null && m > d ? "$d+${m - d}'" : "$m'";
   }
 
-  /// Minuto en directo de un partido en juego: «12'», «25'+»…
-  String minutoDe(Partido p) => p.minutoTexto(duracion: duracionPartido(p.ligaId));
+  /// ¿Los partidos de esa liga tienen descanso (dos partes)? (`descanso_categorias`)
+  bool conDescanso(String ligaId) {
+    final l = liga(ligaId);
+    if (l == null) return false;
+    return torneos.where((t) => t.id == l.torneoId).firstOrNull?.proyecto?.tieneDescanso(categoria(l.categoriaId)?.nombre) ?? false;
+  }
+
+  /// Minuto en directo de un partido en juego: «12'», «25'+», «Descanso»…
+  String minutoDe(Partido p) =>
+      p.minutoTexto(duracion: duracionPartido(p.ligaId), descanso: conDescanso(p.ligaId));
+
+  /// Minuto para apuntar un gol ahora. En partidos con descanso, un gol en
+  /// el añadido de la 1ª parte se apunta en la mitad (20').
+  int? minutoParaGol(Partido p) {
+    final d = duracionPartido(p.ligaId);
+    final mitad = conDescanso(p.ligaId) && d != null && d > 1 ? d ~/ 2 : null;
+    final m = p.minutoJuego(mitad: mitad);
+    if (m != null && mitad != null && p.segundaInicio == null && m > mitad) return mitad;
+    return m;
+  }
 
   /// ¿Esta liga tiene la fase final conjunta de varios grupos?
   bool tieneFaseConjunta(String ligaId) => ligas.any((l) => l.finalEn == ligaId);
