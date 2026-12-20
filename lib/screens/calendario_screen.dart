@@ -24,6 +24,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
   bool _soloFavoritos = false;
   int _seg = 0; // móvil: 0 partidos, 1 clasificación, 2 fase final
   String? _ligaMovil;
+  String? _ligaWeb; // ordenador: la liga elegida en «Competición» (filtra también los partidos)
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +41,19 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
   // -------------------------------------------------------------------------
   List<DateTime> get _dias => datos.diasTorneo;
 
-  List<Partido> _filtrados() {
+  /// Partidos con los filtros. Con [liga] (ordenador): solo los de ese grupo
+  /// y los de su fase final, sin mirar el día ni el nivel de arriba (esos
+  /// son para el cuadro del calendario).
+  List<Partido> _filtrados({String? liga}) {
+    final l = liga == null ? null : datos.liga(liga);
+    final base = l?.finalEn ?? l?.id; // la fase final se guarda en el grupo A
     return datos.partidos.where((p) {
-      if (_dia >= 0 && _dia < _dias.length && soloDia(p.hora) != _dias[_dia]) return false;
-      if (_nivel != 'todos' && !Nivel.de(datos.liga(p.ligaId)?.nivelId).incluye(_nivel)) return false;
+      if (l != null) {
+        if (p.ligaId != l.id && !(p.fase != Fase.liga && p.ligaId == base)) return false;
+      } else {
+        if (_dia >= 0 && _dia < _dias.length && soloDia(p.hora) != _dias[_dia]) return false;
+        if (_nivel != 'todos' && !Nivel.de(datos.liga(p.ligaId)?.nivelId).incluye(_nivel)) return false;
+      }
       if (_sede != 'todas' && p.sedeId != _sede) return false;
       if (_soloFavoritos && !favoritos.es(p.localId ?? '') && !favoritos.es(p.visitanteId ?? '')) {
         return false;
@@ -82,8 +92,8 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
     );
   }
 
-  Widget _listaPartidos(BuildContext context) {
-    final lista = _filtrados();
+  Widget _listaPartidos(BuildContext context, {String? liga}) {
+    final lista = _filtrados(liga: liga);
     if (lista.isEmpty) {
       return EstadoVacio(datos.partidos.isEmpty
           ? 'El calendario de partidos se publica cuando la organización cierre las ligas.'
@@ -109,6 +119,8 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
     final diasHorario = _dia == -1
         ? horario
         : horario.where((d) => _dia < _dias.length && soloDia(d.dia) == _dias[_dia]).toList();
+    _ligaWeb ??= ligaInicial();
+    final ligaSel = datos.ligaDelTorneo(_ligaWeb); // null si aún no hay ligas
     return PaginaPublica(
       children: [
         const SizedBox(height: 48),
@@ -145,9 +157,19 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
                 style: TextStyle(color: MarbelColors.apagado)),
           ),
         ],
+        // 2. Competición: su filtro (categoría, nivel y grupo) vale también para los partidos
         const SizedBox(height: 48),
         AnchoMax(
+          child: Competicion(
+            ligaId: ligaSel,
+            onLiga: (l) => setState(() => _ligaWeb = l),
+          ),
+        ),
+        // 3. Partidos y resultados de esa categoría, nivel y grupo
+        const SizedBox(height: 56),
+        AnchoMax(
           child: TituloSeccion(
+            etiqueta: ligaSel == null ? null : datos.nombreLiga(ligaSel, corto: false),
             titulo: 'Partidos y resultados',
             derecha: Wrap(spacing: 8, runSpacing: 8, children: [
               ChipFiltro(
@@ -160,9 +182,8 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        AnchoMax(child: _listaPartidos(context)),
+        AnchoMax(child: _listaPartidos(context, liga: ligaSel)),
         const SizedBox(height: 56),
-        const AnchoMax(child: Competicion()),
       ],
     );
   }
@@ -327,10 +348,11 @@ class _CalendarioScreenState extends State<CalendarioScreen> {
           const SizedBox(height: 12),
           tabla(datos.ligaDelTorneo(_ligaMovil) ?? datos.ligasActuales.first.id),
         ],
-        Text(
-          '${datos.ligasActuales.isEmpty ? '' : '${datos.formatoLiga(datos.ligasActuales.first.id)} · '}empate a puntos: lo resuelve la organización según el reglamento',
-          style: const TextStyle(color: MarbelColors.apagado, fontSize: 12),
-        ),
+        if (datos.ligasActuales.isNotEmpty)
+          Text(
+            datos.formatoLiga(datos.ligasActuales.first.id),
+            style: const TextStyle(color: MarbelColors.apagado, fontSize: 12),
+          ),
       ],
     );
   }

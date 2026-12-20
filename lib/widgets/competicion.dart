@@ -99,8 +99,13 @@ String? ligaInicial() {
 
 /// Bloque "Competición": pestañas Liguilla / Fase final de una liga.
 class Competicion extends StatefulWidget {
-  const Competicion({super.key, this.titulo = true});
+  const Competicion({super.key, this.titulo = true, this.ligaId, this.onLiga});
   final bool titulo;
+
+  /// Si se dan, la liga elegida la lleva quien usa el bloque (en el
+  /// Calendario, para que «Partidos y resultados» siga el mismo filtro).
+  final String? ligaId;
+  final ValueChanged<String>? onLiga;
 
   @override
   State<Competicion> createState() => _CompeticionState();
@@ -126,6 +131,7 @@ class _CompeticionState extends State<Competicion> {
               'Aquí verás la clasificación y la fase final de cada categoría.',
               icono: Icons.emoji_events_outlined);
         }
+        if (widget.onLiga != null) _liga = widget.ligaId;
         _liga ??= ligaInicial();
         final ligaId = datos.ligaDelTorneo(_liga) ?? ligas.first.id;
         final nivel = datos.nivelDeLiga(ligaId);
@@ -178,16 +184,7 @@ class _CompeticionState extends State<Competicion> {
               const SizedBox(height: 8),
               TablaClasificacion(ligaId: ligaId, completa: true),
               const SizedBox(height: 12),
-              const Wrap(
-                spacing: 16,
-                runSpacing: 6,
-                children: [
-                  _Leyenda(),
-                  Text('1º vs 4º · 2º vs 3º', style: TextStyle(color: MarbelColors.apagado, fontSize: 13)),
-                  Text('Empate a puntos: lo resuelve la organización según el reglamento',
-                      style: TextStyle(color: MarbelColors.apagado, fontSize: 13)),
-                ],
-              ),
+              const _Leyenda(),
             ],
           ),
         );
@@ -219,7 +216,12 @@ class _CompeticionState extends State<Competicion> {
                 if (widget.titulo)
                   Text('COMPETICIÓN', style: MarbelText.titular(ancho ? 40 : 32)),
                 pestanas,
-                SelectorLiga(ligaId: ligaId, onCambio: (l) => setState(() => _liga = l)),
+                SelectorLiga(
+                    ligaId: ligaId,
+                    onCambio: (l) {
+                      setState(() => _liga = l);
+                      widget.onLiga?.call(l);
+                    }),
               ],
             ),
             const SizedBox(height: 12),

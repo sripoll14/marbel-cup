@@ -388,7 +388,12 @@ class FilaClasificacion {
   /// Orden puesto a mano por la organización para resolver empates a puntos.
   int? ordenManual;
 
-  /// Empatado a puntos con otro equipo y sin resolver aún a mano.
+  /// Puesto dentro de los empatados a puntos según el reglamento
+  /// (1 = mejor). Si dos equipos tienen el mismo, siguen empatados.
+  int rangoEmpate = 1;
+
+  /// Empatado a puntos con otro equipo, sin que lo resuelva el reglamento
+  /// (penaltis o sorteo) y sin ordenar aún a mano.
   bool empatePendiente = false;
   int get dg => gf - gc;
   int get pts => g * 3 + e;

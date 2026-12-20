@@ -662,12 +662,26 @@ class Datos extends ChangeNotifier {
     for (final f in filas.values) {
       f.ordenManual = ordenManual['$ligaId|${f.equipoId}'];
     }
-    // Puntos y, si empatan, el orden que ponga la organización a mano
-    // (reglamento: enfrentamiento directo, goles, penaltis, sorteo...).
-    // Mientras no lo ponga, los empatados salen por orden alfabético.
+    // Empates a puntos: se resuelven solos con el reglamento (enfrentamiento
+    // directo y goles). Lo que quede igual (penaltis o sorteo) lo ordena la
+    // organización a mano; mientras no lo haga, salen por orden alfabético.
+    final jugados = partidos
+        .where((p) => p.ligaId == ligaId && p.fase == Fase.liga && p.estado == Estado.finalizado && p.tieneMarcador)
+        .toList();
+    final porPuntos = <int, List<FilaClasificacion>>{};
+    for (final f in filas.values) {
+      (porPuntos[f.pts] ??= []).add(f);
+    }
+    for (final g in porPuntos.values) {
+      for (final f in g) {
+        f.rangoEmpate = 1;
+      }
+      if (g.length > 1) _desempatar(g, jugados);
+    }
     final lista = filas.values.toList()
       ..sort((a, b) {
         if (a.pts != b.pts) return b.pts.compareTo(a.pts);
+        if (a.rangoEmpate != b.rangoEmpate) return a.rangoEmpate.compareTo(b.rangoEmpate);
         final oa = a.ordenManual ?? 1 << 20, ob = b.ordenManual ?? 1 << 20;
         if (oa != ob) return oa.compareTo(ob);
         return nombreEquipo(a.equipoId).compareTo(nombreEquipo(b.equipoId));
@@ -676,10 +690,81 @@ class Datos extends ChangeNotifier {
       lista[i].pos = i + 1;
     }
     for (final f in lista) {
-      final iguales = lista.where((x) => x.pts == f.pts).toList();
+      final iguales = lista.where((x) => x.pts == f.pts && x.rangoEmpate == f.rangoEmpate).toList();
       f.empatePendiente = f.pj > 0 && iguales.length > 1 && iguales.any((x) => x.ordenManual == null);
     }
     return lista;
+  }
+
+  // ---- Desempate según el reglamento (igual que en la vista SQL) ----------
+  //  · Dos equipos: 1) enfrentamiento directo, 2) más goles a favor,
+  //    3) menos goles en contra, 4) penaltis (a mano).
+  //  · Tres o más: 1) más goles a favor; si aún empatan dos: enfrentamiento
+  //    directo y menos goles en contra; si aún empatan tres: puntos entre
+  //    ellos y menos goles en contra; 4) sorteo (a mano).
+  // Pone `rangoEmpate` (1, 2, 3…) dentro de los empatados a puntos; los que
+  // acaban con el mismo rango siguen empatados.
+
+  /// Puntos de [f] en los partidos contra los equipos de [grupo].
+  int _ptsEntre(FilaClasificacion f, List<FilaClasificacion> grupo, List<Partido> jugados) {
+    final ids = {for (final x in grupo) x.equipoId};
+    var pts = 0;
+    for (final p in jugados) {
+      final esLocal = p.localId == f.equipoId && ids.contains(p.visitanteId);
+      final esVisit = p.visitanteId == f.equipoId && ids.contains(p.localId);
+      if (!esLocal && !esVisit) continue;
+      final mios = esLocal ? p.golesLocal! : p.golesVisitante!;
+      final suyos = esLocal ? p.golesVisitante! : p.golesLocal!;
+      pts += mios > suyos ? 3 : (mios == suyos ? 1 : 0);
+    }
+    return pts;
+  }
+
+  /// Valor de un criterio (más alto = mejor).
+  int _valor(String c, FilaClasificacion f, List<FilaClasificacion> grupo, List<Partido> jugados) => switch (c) {
+        'directo' => _ptsEntre(f, grupo, jugados),
+        'gf' => f.gf,
+        _ => -f.gc, // 'gc': menos goles en contra
+      };
+
+  /// Parte [g] por el criterio [c] (de mejor a peor).
+  List<List<FilaClasificacion>> _partir(String c, List<FilaClasificacion> g, List<Partido> jugados) {
+    final v = {for (final f in g) f.equipoId: _valor(c, f, g, jugados)};
+    final valores = v.values.toSet().toList()..sort((a, b) => b.compareTo(a));
+    return [for (final x in valores) g.where((f) => v[f.equipoId] == x).toList()];
+  }
+
+  /// Aplica los criterios en orden y devuelve los subgrupos ordenados.
+  List<List<FilaClasificacion>> _criterios(List<FilaClasificacion> g, List<String> cs, List<Partido> jugados) {
+    if (g.length < 2 || cs.isEmpty) return [g];
+    return [
+      for (final s in _partir(cs.first, g, jugados)) ..._criterios(s, cs.sublist(1), jugados),
+    ];
+  }
+
+  void _desempatar(List<FilaClasificacion> g, List<Partido> jugados) {
+    List<List<FilaClasificacion>> orden;
+    if (g.length == 2) {
+      orden = _criterios(g, const ['directo', 'gf', 'gc'], jugados);
+    } else {
+      orden = [];
+      for (final s in _partir('gf', g, jugados)) {
+        if (s.length <= 2) {
+          orden.addAll(_criterios(s, const ['directo', 'gc'], jugados));
+        } else {
+          for (final t in _partir('directo', s, jugados)) {
+            orden.addAll(_criterios(t, t.length == 2 ? const ['directo', 'gc'] : const ['gc'], jugados));
+          }
+        }
+      }
+    }
+    var r = 1;
+    for (final s in orden) {
+      for (final f in s) {
+        f.rangoEmpate = r;
+      }
+      r += s.length;
+    }
   }
 
   int jornadaActual(String ligaId) {

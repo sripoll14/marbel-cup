@@ -284,7 +284,7 @@ class TablaClasificacion extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       tabla,
       const SizedBox(height: 6),
-      const Text('* Empate a puntos: el orden lo decide la organización según el reglamento.',
+      const Text('* Empate sin resolver: se decide por penaltis o sorteo, según el reglamento.',
           style: TextStyle(color: MarbelColors.medio, fontSize: 12, fontWeight: FontWeight.w600)),
     ]);
   }

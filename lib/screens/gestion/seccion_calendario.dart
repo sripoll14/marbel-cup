@@ -396,16 +396,18 @@ class _FilaLiga extends StatelessWidget {
     );
   }
 
-  /// Orden de la clasificación cuando hay empate a puntos (reglamento: lo decide la organización).
+  /// Orden a mano de los empates que el reglamento no resuelve solo (penaltis o sorteo).
   Future<void> _ordenarEmpates(BuildContext context) async {
     final orden = [for (final f in datos.clasificacion(liga.id)) f];
+    // Solo siguen empatados los que el reglamento no resuelve solo (penaltis o sorteo)
+    bool igual(FilaClasificacion a, FilaClasificacion b) => a.pts == b.pts && a.rangoEmpate == b.rangoEmpate;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) {
           void mover(int i, int d) {
             final j = i + d;
-            if (j < 0 || j >= orden.length || orden[j].pts != orden[i].pts) return;
+            if (j < 0 || j >= orden.length || !igual(orden[j], orden[i])) return;
             set(() {
               final x = orden[i];
               orden[i] = orden[j];
@@ -421,8 +423,8 @@ class _FilaLiga extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   const Text(
-                    'Solo se pueden mover los equipos empatados a puntos. Ordénalos según el reglamento '
-                    '(enfrentamiento directo, goles a favor, goles en contra, penaltis o sorteo).',
+                    'El enfrentamiento directo y los goles ya los aplica la web sola. Solo se pueden mover '
+                    'los equipos que siguen empatados después de eso: ordénalos según los penaltis o el sorteo.',
                     style: TextStyle(color: MarbelColors.apagado, fontSize: 13),
                   ),
                   const SizedBox(height: 10),
@@ -434,7 +436,7 @@ class _FilaLiga extends StatelessWidget {
                         color: MarbelColors.fondoAlto,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: orden.where((x) => x.pts == orden[i].pts).length > 1 ? MarbelColors.medio : MarbelColors.borde),
+                            color: orden.where((x) => igual(x, orden[i])).length > 1 ? MarbelColors.medio : MarbelColors.borde),
                       ),
                       child: Row(children: [
                         SizedBox(width: 26, child: Text('${i + 1}º', style: const TextStyle(fontWeight: FontWeight.w800))),
@@ -447,12 +449,12 @@ class _FilaLiga extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: 'Subir',
-                          onPressed: i > 0 && orden[i - 1].pts == orden[i].pts ? () => mover(i, -1) : null,
+                          onPressed: i > 0 && igual(orden[i - 1], orden[i]) ? () => mover(i, -1) : null,
                           icon: const Icon(Icons.arrow_upward_rounded),
                         ),
                         IconButton(
                           tooltip: 'Bajar',
-                          onPressed: i < orden.length - 1 && orden[i + 1].pts == orden[i].pts ? () => mover(i, 1) : null,
+                          onPressed: i < orden.length - 1 && igual(orden[i + 1], orden[i]) ? () => mover(i, 1) : null,
                           icon: const Icon(Icons.arrow_downward_rounded),
                         ),
                       ]),
